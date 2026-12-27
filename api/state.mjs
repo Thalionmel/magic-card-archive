@@ -1,4 +1,4 @@
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
 import { readFileSync } from 'node:fs';
 
 const FILE = 'state.json';
@@ -8,10 +8,14 @@ const seed = JSON.parse(readFileSync(new URL('../seed.json', import.meta.url), '
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
 async function read() {
+  // The version comes from head(), taken before the content: get() can return a weak ETag that put() refuses.
+  let etag = null;
+  try { etag = (await head(FILE)).etag; } catch (e) { if (!(e instanceof BlobNotFoundError)) throw e; }
+  if (!etag) return { state: structuredClone(seed), times: {}, etag: null };
   const r = await get(FILE, { access: 'private', useCache: false });
-  if (!r) return { state: structuredClone(seed), times: {}, etag: null };
+  if (!r) throw new Error('state exists but could not be read');
   const d = JSON.parse(await new Response(r.stream).text());
-  return { state: d.state, times: d.times || {}, etag: r.blob.etag };
+  return { state: d.state, times: d.times || {}, etag };
 }
 
 export async function GET() {
@@ -48,8 +52,10 @@ export async function POST(request) {
       return json({ ok: true });
     } catch (e) {
       if (!(e instanceof BlobPreconditionFailedError) && etag) throw e;
+      console.warn('state changed while saving, trying again', i + 1);
       await new Promise(r => setTimeout(r, 120 * (i + 1)));
     }
   }
+  console.error('state could not be saved after 6 tries');
   return json({ error: 'busy' }, 409);
 }
