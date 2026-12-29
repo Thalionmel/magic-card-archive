@@ -7,6 +7,9 @@
     "api/prices.mjs": {
       "includeFiles": "public/copies.json",
       "maxDuration": 240
+    },
+    "api/printings.mjs": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -36,6 +39,12 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/prices?daily=1",
+      "schedule": "0 13 * * *"
     }
   ]
 }

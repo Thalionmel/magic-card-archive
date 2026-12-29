@@ -161,9 +161,23 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 #vsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:22px 0 8px}#vsum b{display:block;font:700 clamp(30px,7vw,46px)/1 Grenze,serif}#vsum span{color:var(--dim)}
 #value h2{font-size:28px;margin:36px 0 12px}#value .nt{color:var(--dim);max-width:70ch;margin:8px 0}
 .vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px;align-items:start}.vg button{all:unset;cursor:pointer;display:block;border-radius:9px}.vg button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}.cap.pr{margin-top:2px;font-weight:800;font-size:17px}
+#chkb{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 16px;margin-top:22px}#chkb>div{flex:1 1 220px}#chkb strong{font-size:19px;line-height:1.25;display:block}#chkb small{color:var(--dim);font-size:16px}
+#hr{display:flex;gap:6px;flex-wrap:wrap}#hr button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#hc{position:relative;margin:12px 0;touch-action:pan-y}#hc svg{display:block;width:100%;height:240px;overflow:visible}#hc text{font:14px "Alegreya Sans",sans-serif;fill:var(--dim)}#hc .g{stroke:var(--line)}#hc .l{fill:none;stroke:var(--hot);stroke-width:2;stroke-linejoin:round}#hc .x{stroke:var(--dim);stroke-dasharray:3 3}#hc circle{fill:var(--hot);stroke:var(--bg);stroke-width:2}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:15px;line-height:1.25;white-space:nowrap}#tip b{display:block;font-size:18px}
+#ht summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}#ht table{border-collapse:collapse;width:100%;max-width:420px}#ht th,#ht td{text-align:start;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#ht :is(th,td):last-child{text-align:end}
+#mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 32px}#mv h3{margin:18px 0 6px;font-size:20px}#mv button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:start;font-weight:500}#mv small{display:block;color:var(--dim);font-size:14px}#mv em{font-style:normal;font-weight:800;text-align:end}
+#cwt{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:14px 18px;background:var(--deep);color:#f8eefa;position:sticky;top:0;z-index:3}#cwt h2{font-size:26px}#cwt button{color:#241029;background:#fff}#cwb{padding:16px 18px 22px}#cwb p{margin:0 0 10px}#cwb .dm{color:var(--dim)}
+.c1{display:grid;grid-template-columns:minmax(130px,46%) 1fr;gap:16px;align-items:start}.c1 h3{font:700 26px/1.05 Grenze,serif;margin:0 0 8px}.c1 dl{margin:0;display:grid;gap:7px}.c1 dt{font-size:14px;color:var(--dim)}.c1 dd{margin:0;font-weight:700;line-height:1.2}.ca{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ca .go{grid-column:1/-1;min-height:52px}
+.pg{height:8px;border-radius:4px;background:var(--line);margin:0 0 16px}.pg i{display:block;height:100%;border-radius:4px;background:var(--hot)}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px 12px;margin-top:12px}.pp button{width:100%;margin-top:6px;padding:0 8px}.pp .now{border-color:var(--hot);border-width:2px}
 #vbx{display:grid;gap:2px}#vbx button{border:0;background:none;padding:6px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:start;font-weight:500}#vbx i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--hot)}#vbx button:hover strong{text-decoration:underline}
 </style>
 <section id="value" hidden><div id="vsum"></div><p class="nt" id="vnt"></p>
+<div id="chkb" hidden><div><strong id="ckt"></strong><small id="cks"></small></div><button class="go" id="ckg"></button></div>
+<h2>Value over time</h2><p class="nt" id="hnt"></p><div id="hist" hidden><div id="hr" role="group" aria-label="Period"></div><div id="hc"></div>
+<details id="ht"><summary>Show the numbers</summary><table><thead><tr><th>Day</th><th>Value</th></tr></thead><tbody id="htb"></tbody></table></details>
+<div id="mv"><div><h3>Biggest risers</h3><div id="mu"></div></div><div><h3>Biggest fallers</h3><div id="md"></div></div></div></div>
 <h2>Your most valuable cards</h2><div class="vg" id="vtop"></div><p><button id="vall">Show all, highest price first</button></p>
 <h2>Reserved List</h2><p class="nt" id="vrn"></p><div class="vg" id="vres"></div><p><button id="vrs">Show all Reserved List cards</button></p>
 <h2>Value by box</h2><div id="vbx"></div></section>
@@ -194,11 +208,12 @@ dialog::backdrop{background:#170b1bcc}
 .cp p{grid-column:1/-1;margin:0}.mini{grid-column:1/-1;width:120px}.cp a{color:var(--hot);font-weight:700}.cp small{color:var(--dim);font-size:15px;display:block}
 .st{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-weight:800}.st button{padding:0}
 .cp input{grid-column:1/-1}
-#msg{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9}
+#msg{border:0;position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9}
 </style>
 <dialog id="d" aria-labelledby="dn"><div id="dh"><div id="dc"></div><div><button id="dx">Close</button><h2 id="dn"></h2><p id="dt"></p><button id="ds" aria-pressed="false">Star</button><button id="pb" hidden>Use my photo</button><button id="px" hidden>Remove photo</button><input type="file" id="pf" accept="image/*" hidden></div></div>
 <div id="db"><p id="rules"></p><p id="dm"></p><div id="cps"></div></div></dialog>
-<div id="msg" role="status" hidden></div>
+<dialog id="cw" aria-labelledby="cwh"><div id="cwt"><h2 id="cwh"></h2><button id="cwx">Close</button></div><div id="cwb"></div></dialog>
+<div id="msg" role="status" hidden popover="manual"></div>
 <script src="shim.js"></script>
 <script src="art.js"></script>
 <script>
@@ -213,7 +228,7 @@ NK={W:'#4b3340',U:'#08203f',B:'#110917',R:'#2a0b10',G:'#0e2f22',M:'#26122f',C:'#
 pic=n=>photos[n.i]?.a&&/^[\w-]+$/.test(photos[n.i].a)?`<img src="/_blob/${photos[n.i].a}" alt="" loading="lazy">`:'',
 thumb=(n,h)=>`<span class="th" style="height:${h}px">${sid(n)&&!photos[n.i]?`<img data-n="${n.i}" src="${scry(sid(n),'art_crop')}" alt="" loading="lazy">`:window.cardArt?cardArt(n):''}${pic(n)}</span>`,
 /* a whole card. o: q copies, pt power/toughness to show, star, foil, cost */
-sid=n=>window.MCA_SCANS&&!n.bad?(n.z??=(()=>{const g=n.i&&grp(n.i),e=g&&[...g.e].filter(e=>e.z).sort((a,b)=>Q(b)-Q(a))[0];return e?.z||''})()):'',
+sid=n=>window.MCA_SCANS&&!n.bad?(n.sc??=(()=>{const g=n.i&&grp(n.i),e=g&&[...g.e].filter(e=>e.z).sort((a,b)=>Q(b)-Q(a))[0];return e?.z||''})()):'',
 scry=(z,k)=>`https://cards.scryfall.io/${k}/front/${z[0]}/${z[1]}/${z}.jpg`,
 /* a real scan, whole and undistorted; the drawn card takes its place if it does not load */
 scan=(n,o,z)=>`<span class="cd sc" data-z="${z}" data-n="${n.i}" data-o="${esc(JSON.stringify(o))}"><img src="${scry(z,'normal')}" alt="" loading="lazy"><span class="nm1">${esc(n.n)}</span>${o.star?'<span class="st1">★</span>':''}${o.pt!=null&&o.pt!==''&&o.pt!==(n.p||'').replace('Loyalty ','')?`<span class="pt">${esc(o.pt)}</span>`:''}</span>${o.q?`<span class="cap"><b>${o.q}×</b> ${esc(n.n)}</span>`:''}`,
@@ -222,11 +237,18 @@ cover=a=>a.filter(n=>!land(n)).sort((x,y)=>(/Legendary/.test(y.t)-/Legendary/.te
 F=['q','fl','ft','fs','fr','fx','so'];
 const FM={casual:['Casual, 60 cards',60,''],modern:['Modern',60,'m'],pauper:['Pauper',60,'p'],legacy:['Legacy',60,'l'],vintage:['Vintage',60,'v'],pioneer:['Pioneer',60,'i'],standard:['Standard',60,'s'],commander:['Commander',100,'c']};
 let photos={},assets=null,gal=true,P=null,sel=null,att=null,past=[],decks={},act='',adding=false,view=0,hand=[],pile=[],N={},S={},L={},E=[],G=[],ed={},stars={},db=null,ready=false,cols=new Set,year='',lim=60,res=[],cur=null,tm=0;
-const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,3500)};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;try{$('msg').hidePopover();$('msg').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>{$('msg').hidden=true;try{$('msg').hidePopover()}catch{}},3500)};
 const Q=e=>ed[e.i]?.q??e.q,LI=e=>ed[e.i]?.l??e.l,yr=e=>S[e.s].d.slice(0,4);
 /* prices: [normal, foil] in euro per printing. A land with unknown artwork keeps the price from its own list. */
-let PR={},PA=0,PS='';
-const price=e=>{if(e.u)return e.p||0;const x=PR[e.z];if(!x)return e.p||0;return e.f?x[1]||x[0]:x[0]||0};
+let PR={},PA=0,PS='',H=null,HB=0;
+/* a printing chosen in the check list (edits: v) replaces the scanned one; the scanned one stays in e.b */
+function lay(){for(const e of E){const v=ed[e.i]?.v;if(!v&&!e.b||v&&e.b&&e.z===v.z&&e.f===v.f)continue;const n=N[e.n];n.sc=undefined;n.bad=0;
+  if(!v){Object.assign(e,e.b);delete e.b}
+  else{e.b??={z:e.z,s:e.s,o:e.o,r:e.r,a:e.a,f:e.f,g:e.g,u:e.u,p:e.p};let s=Object.values(S).find(x=>x.a.toLowerCase()===v.a);
+    if(!s){s=S['x'+v.a]={i:'x'+v.a,n:v.s,a:v.a,d:v.d};$('fs').insertAdjacentHTML('beforeend',`<option value="${s.i}">${esc(s.n)}</option>`)}
+    Object.assign(e,{z:v.z,s:s.i,o:v.o,r:v.r,a:v.w,f:v.f,g:'',u:0,p:0})}
+  e.h=(e.a+' '+S[e.s].n).toLowerCase()}}
+const price=e=>{if(e.u)return e.p||0;const x=PR[e.z]||ed[e.i]?.v?.p;if(!x)return e.p||0;return e.f?x[1]||x[0]:x[0]||0};
 const worth=a=>a.reduce((s,e)=>s+Q(e)*price(e),0),about=v=>v>=100?v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}):eur(v);
 const each=n=>{const a=(grp(n.i)?.e||[]).filter(e=>Q(e)&&price(e)),q=a.reduce((s,e)=>s+Q(e),0);return q?worth(a)/q:0};
 const link=e=>`https://scryfall.com/card/${encodeURIComponent(S[e.s].a.toLowerCase())}/${encodeURIComponent(e.o)}`;
@@ -284,11 +306,11 @@ function open(id){
   $('dc').innerHTML=card(n);$('pb').hidden=$('px').hidden=!(assets&&ready);$('pb').textContent=photos[n.i]?'Change photo':'Use my photo';if(!photos[n.i])$('px').hidden=true;
   star();
   const off=ready?'':'disabled';
-  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,price(e)?(PR[e.z]&&!e.u?eur(price(e))+' each':eur(price(e))+' each on 27 December 2026'):PA?'No price known':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See on Scryfall</a></small></p>
+  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,price(e)?((PR[e.z]||x.v)&&!e.u?eur(price(e))+' each':eur(price(e))+' each on 27 December 2026'):PA?'No price known':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See on Scryfall</a></small></p>
 <div class="st"><button data-d="-1" ${off} aria-label="One fewer">−</button><span>${Q(e)}</span><button data-d="1" ${off} aria-label="One more">+</button></div>
 <select data-k="k" ${off} aria-label="Condition"><option value="">Condition</option>${CO.map(c=>`<option ${x.k===c?'selected':''}>${c}</option>`).join('')}</select>
 <select data-k="l" ${off} aria-label="Box or deck" style="grid-column:1/-1">${Object.keys(L).map(l=>`<option value="${l}" ${LI(e)==l?'selected':''}>${esc(L[l])}</option>`).join('')}</select>
-<input data-k="t" ${off} maxlength="500" placeholder="Add a note" aria-label="Note" value="${esc(x.t||'')}"></div>`}).join('');
+${window.mcaPrintings&&e.z?`<button data-w="1" ${off} style="grid-column:1/-1">${x.v?'Printing corrected. Change it':'Wrong printing or foil? Correct it'}</button>`:''}<input data-k="t" ${off} maxlength="500" placeholder="Add a note" aria-label="Note" value="${esc(x.t||'')}"></div>`}).join('');
   if(!$('d').open)$('d').showModal();$('d').scrollTop=0;
 }
 const star=()=>{const o=!!stars[cur.n.i];$('ds').textContent=o?'★ Starred':'☆ Star';$('ds').setAttribute('aria-pressed',o);$('ds').disabled=!ready};
@@ -299,7 +321,7 @@ function save(path,val){ // one write at a time per document, newest value wins
 }
 function change(e,k,v){const o={...ed[e.i]};if(k==='q'?v===e.q:k==='l'?v===e.l:!v)delete o[k];else o[k]=v;
   const has=Object.keys(o).length;if(has)ed[e.i]=o;else delete ed[e.i];save('edits/'+e.i,has?o:null);totals();draw()}
-$('cps').onclick=x=>{const b=x.target.closest('[data-d]');if(!b)return;const p=b.closest('.cp'),e=E.find(e=>e.i===p.dataset.i),q=Math.max(0,Q(e)+ +b.dataset.d);p.querySelector('.st span').textContent=q;change(e,'q',q);if(!q)say('Removed. Find it again under “Removed cards”.')};
+$('cps').onclick=x=>{const w=x.target.closest('[data-w]');if(w)return pickPrint(E.find(e=>e.i===w.closest('.cp').dataset.i));const b=x.target.closest('[data-d]');if(!b)return;const p=b.closest('.cp'),e=E.find(e=>e.i===p.dataset.i),q=Math.max(0,Q(e)+ +b.dataset.d);p.querySelector('.st span').textContent=q;change(e,'q',q);if(!q)say('Removed. Find it again under “Removed cards”.')};
 $('cps').onchange=x=>{const k=x.target.dataset.k;if(!k)return;const e=E.find(e=>e.i===x.target.closest('.cp').dataset.i);change(e,k,k==='l'?+x.target.value:x.target.value.trim())};
 $('ds').onclick=()=>{const i=cur.n.i;stars[i]?delete stars[i]:stars[i]=1;save('stars/'+i,stars[i]?{on:true}:null);star();draw()};
 $('pb').onclick=()=>$('pf').click();
@@ -452,15 +474,79 @@ $('tk').onclick=()=>tab(2);
 const reset2=o=>{reset();for(const k in o)$(k).value=o[k];tab(0);fresh();$('tabs').scrollIntoView()};
 function valDraw(){
   const own1=E.filter(Q),pr=own1.filter(price),tot=worth(own1),cnt=a=>a.reduce((s,e)=>s+Q(e),0),big=pr.filter(e=>price(e)>=5),no=cnt(own1)-cnt(pr);
-  if(!PA){$('vsum').innerHTML='';$('vnt').textContent=PS||'Prices are loading.';for(const i of['vtop','vres','vbx','vrn'])$(i).innerHTML='';return}
+  if(!PA){$('vsum').innerHTML='';$('chkb').hidden=$('hist').hidden=true;$('hnt').textContent='';$('vnt').textContent=PS||'Prices are loading.';for(const i of['vtop','vres','vbx','vrn'])$(i).innerHTML='';return}
   $('vsum').innerHTML=[[about(tot),'for the whole collection'],[fmt(cnt(big)),'cards worth €5 or more'],[about(worth(big)),'of the value is in those']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('vnt').textContent=`Market prices in euro from Cardmarket through Scryfall, updated ${new Date(PA).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. They are a guide, not an offer: condition and language are not counted, and a wrongly scanned printing gives a wrong price.${no?` No price is known for ${fmt(no)} cards.`:''}${PS?' '+PS:''}`;
+  chkDraw();histDraw();
   const top=(a,k)=>[...a].sort((x,y)=>price(y)-price(x)).slice(0,k).map(e=>`<button data-n="${e.n}" aria-label="${esc(N[e.n].n)}">${card(N[e.n],{z:e.z,foil:e.f})}<span class="cap">${esc(N[e.n].n)}, ${esc(S[e.s].n)}${e.f?', foil':''}</span><span class="cap pr">${eur(price(e))}${Q(e)>1?` each, you have ${Q(e)}`:''}</span></button>`).join('');
   const rs=own1.filter(e=>N[e.n].r);
   $('vtop').innerHTML=top(pr,12);$('vres').innerHTML=top(rs,12);$('vrn').textContent=`${fmt(cnt(rs))} cards, worth about ${about(worth(rs))}. Wizards has promised never to print these again.`;
   const bv={};for(const e of own1)bv[LI(e)]=(bv[LI(e)]||0)+Q(e)*price(e);const o=Object.entries(bv).sort((a,b)=>b[1]-a[1]),mx=o[0]?.[1]||1;
   $('vbx').innerHTML=o.map(([l,v])=>`<button data-l="${l}"><strong>${esc(L[l])}</strong><span>${about(v)}</span><i style="width:${Math.max(1,v/mx*100)}%"></i></button>`).join('');
 }
+/* ---------- value over time: today's cards at each saved day's prices, so only prices move the line ---------- */
+const dn=(d,o={day:'numeric',month:'short'})=>new Date(d+'T12:00').toLocaleDateString('en-GB',o),long={day:'numeric',month:'long',year:'numeric'},signed=v=>(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
+let hp=31;
+async function histLoad(){if(!window.mcaHistory||HB||H&&H.at===PA)return;HB=1;const at=PA;try{H=await mcaHistory();H.at=at;H.m=new Map(H.ids.map((z,i)=>[z,i]))}catch{H={at,days:[],m:new Map,bad:1}}HB=0;if(view===4)histDraw()}
+/* price of one entry on day k; a card without a price that day uses the next one known, so a gap never looks like a fall */
+const dayPrice=(e,k)=>{const now=price(e);if(e.u||!PR[e.z])return now;const j=H.m.get(e.z);if(j==null)return now;for(;k<H.days.length;k++){const d=H.days[k],v=(e.f&&PR[e.z][1]?d.f:d.e)[j];if(v)return v/100}return now};
+function histDraw(){
+  if(!window.mcaHistory){$('hnt').textContent='';return}
+  if(!H||H.at!==PA){$('hist').hidden=true;$('hnt').textContent='Loading the saved prices.';return histLoad()}
+  if(H.bad||!H.days.length){$('hist').hidden=true;$('hnt').textContent='The saved prices could not be loaded. Reload the page to try again.';return}
+  const D=H.days,a=E.filter(Q);
+  if(D.length<2){$('hist').hidden=true;$('hnt').textContent=`Saving started on ${dn(D[0].d,long)}. Prices are saved once a day, so the chart and the biggest risers and fallers appear after the next update.`;return}
+  const t=x=>Date.parse(x.d),end=t(D.at(-1)),span=(end-t(D[0]))/864e5;
+  const P=[[7,'Week'],[31,'Month'],[366,'Year'],[1e5,'All']].filter(([n],i,o)=>!i||span>o[i-1][0]);if(!P.some(x=>x[0]===hp))hp=P.at(-1)[0];
+  $('hr').hidden=P.length<2;$('hr').innerHTML=P.map(([n,l])=>`<button data-r="${n}" aria-pressed="${n===hp}">${l}</button>`).join('');
+  let from=D.findIndex(x=>end-t(x)<=hp*864e5);from=Math.min(from,D.length-2);
+  const pts=D.slice(from).map((x,i)=>({d:x.d,t:t(x),v:a.reduce((s,e)=>s+Q(e)*dayPrice(e,from+i),0)})),f=pts[0],l=pts.at(-1),df=l.v-f.v;
+  $('hist').hidden=false;$('hnt').innerHTML=`<b style="color:var(--ink)">${signed(df)}</b> since ${dn(f.d,long)} (${df<0?'−':'+'}${Math.abs(df/f.v*100||0).toFixed(1)}%). This counts the cards you own today, so only prices move the line.`;
+  $('hist').hidden=false;const W=Math.max(280,$('hc').clientWidth),T=240,pl=62,pr=14,pt=10,pb=26;let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));const pad=Math.max((hi-lo)*.15,hi*.005,1);lo=Math.max(0,lo-pad);hi+=pad;
+  const raw=(hi-lo)/4,m=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*m).find(x=>x>=raw),X=v=>pl+(v-f.t)/(l.t-f.t)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(T-pt-pb);let g='';
+  for(let y=Math.ceil(lo/st)*st;y<=hi;y+=st)g+=`<line class="g" x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${pl-8}" y="${Y(y)+5}" text-anchor="end">${y.toLocaleString('de-DE',{maximumFractionDigits:st<1?2:0})} €</text>`;
+  const yo=hp>366?{month:'short',year:'numeric'}:undefined;
+  $('hc').innerHTML=`<svg viewBox="0 0 ${W} ${T}" role="img" aria-label="Value from ${dn(f.d,long)}, ${about(f.v)}, to ${dn(l.d,long)}, ${about(l.v)}">${g}<text x="${pl}" y="${T-4}">${dn(f.d,yo)}</text><text x="${W-pr}" y="${T-4}" text-anchor="end">${dn(l.d,yo)}</text><path class="l" d="M${pts.map(p=>X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join('L')}"/><line class="x" y1="${pt}" y2="${T-pb}" visibility="hidden"/><circle r="5" cx="${X(l.t)}" cy="${Y(l.v)}"/></svg><div id="tip" hidden></div>`;
+  const c=$('hc'),show=x=>{const r=c.getBoundingClientRect(),px=x-r.left,p=pts.reduce((b,q)=>Math.abs(X(q.t)-px)<Math.abs(X(b.t)-px)?q:b),ln=c.querySelector('.x'),o=c.querySelector('circle'),tp=$('tip');ln.setAttribute('x1',X(p.t));ln.setAttribute('x2',X(p.t));ln.setAttribute('visibility','visible');o.setAttribute('cx',X(p.t));o.setAttribute('cy',Y(p.v));tp.hidden=false;tp.innerHTML=`<b>${eur(p.v)}</b>${dn(p.d,long)}`;tp.style.left=Math.max(0,Math.min(W-tp.offsetWidth,X(p.t)-tp.offsetWidth/2))+'px';tp.style.top=(Y(p.v)>T/2?0:T-pb-tp.offsetHeight-6)+'px'};
+  c.onpointermove=c.onpointerdown=x=>show(x.clientX);c.onpointerleave=()=>{c.querySelector('.x').setAttribute('visibility','hidden');$('tip').hidden=true;const o=c.querySelector('circle');o.setAttribute('cx',X(l.t));o.setAttribute('cy',Y(l.v))};
+  $('htb').innerHTML=[...pts].reverse().map(p=>`<tr><td>${dn(p.d,long)}</td><td>${eur(p.v)}</td></tr>`).join('');
+  const ch=a.map(e=>({e,a:dayPrice(e,from),b:price(e)})).map(o=>({...o,x:(o.b-o.a)*Q(o.e)})).filter(o=>Math.abs(o.x)>=.05).sort((x,y)=>y.x-x.x);
+  const row=({e,a,b,x})=>`<button data-n="${e.n}">${thumb(N[e.n],46)}<span>${esc(N[e.n].n)}${e.f?', foil':''}<small>${esc(S[e.s].n)}</small><small>${eur(a)} to ${eur(b)}${Q(e)>1?`, you have ${Q(e)}`:''}</small></span><em>${signed(x)}</em></button>`;
+  $('mu').innerHTML=ch.filter(o=>o.x>0).slice(0,6).map(row).join('')||'<p class="nt">No card went up in this period.</p>';
+  $('md').innerHTML=ch.filter(o=>o.x<0).reverse().slice(0,6).map(row).join('')||'<p class="nt">No card went down in this period.</p>';
+}
+$('hr').onclick=x=>{const b=x.target.closest('[data-r]');if(b){hp=+b.dataset.r;histDraw();$('hr').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+$('mv').onclick=x=>{const b=x.target.closest('[data-n]');if(b)open(b.dataset.n)};
+addEventListener('resize',()=>{if(view===4&&H?.days.length>1&&$('hc').clientWidth!==$('hc').dataset.w)histDraw();$('hc').dataset.w=$('hc').clientWidth});
+/* ---------- check list: confirm or correct the printing of the cards that matter most for the total ---------- */
+const PRICEY=20,FOILY=5;let ck=null,skip=new Set,pp=null;
+const todo=()=>{const a=E.filter(e=>Q(e)&&e.z&&!ed[e.i]?.y&&(price(e)>=PRICEY||e.f&&price(e)>=FOILY)),w={};for(const e of a)w[LI(e)]=(w[LI(e)]||0)+Q(e)*price(e);return a.sort((x,y)=>skip.has(x.i)-skip.has(y.i)||w[LI(y)]-w[LI(x)]||LI(x)-LI(y)||price(y)-price(x))};
+const done=()=>E.filter(e=>Q(e)&&ed[e.i]?.y).length;
+function chkDraw(){const t=todo(),d=done();$('chkb').hidden=!window.mcaPrintings||!ready||!(t.length+d);
+  $('ckt').textContent=t.length?(d?`${d} of ${d+t.length} valuable cards checked`:`Check your ${t.length} most valuable cards`):'All valuable cards are checked';
+  $('cks').textContent=t.length?`Cards from €${PRICEY} and foils from €${FOILY}. A wrong printing gives a wrong price.`:'New ones appear here when a price rises.';$('ckg').hidden=!t.length;$('ckg').textContent=d?'Go on checking':'Start checking'}
+const mark=(e,v)=>{const o={...ed[e.i],y:1};if(v!==undefined){delete o.v;if(v)o.v=v}ed[e.i]=o;save('edits/'+e.i,o);lay();totals();draw();if(view===4)valDraw()};
+const facts=e=>`<dl><div><dt>Set</dt><dd>${esc(S[e.s].n)} (${yr(e)})</dd></div><div><dt>Number</dt><dd>${esc(e.o)}</dd></div><div><dt>Artist</dt><dd>${esc(e.a||'Not recorded')}</dd></div><div><dt>Finish</dt><dd>${e.f?'Foil':'Not foil'}</dd></div><div><dt>Price</dt><dd>${price(e)?eur(price(e)):'Not known'}${Q(e)>1?`, you have ${Q(e)}`:''}</dd></div></dl>`;
+function chkCard(){const t=todo(),d=done();pp=null;if(!$('cw').open)$('cw').showModal();$('cw').scrollTop=0;
+  if(!t.length){$('cwh').textContent='All checked';$('cwb').innerHTML=`<p>Your most valuable cards are confirmed. The collection is worth about ${about(worth(E))}.</p>`;return}
+  const e=ck=t[0],n=N[e.n];$('cwh').textContent=L[LI(e)];
+  $('cwb').innerHTML=`<p class="dm">${d} checked, ${t.length} to go. This card is in “${esc(L[LI(e)])}”.</p><div class="pg"><i style="width:${d/(d+t.length)*100}%"></i></div>
+<div class="c1"><div>${card(n,{z:e.z,foil:e.f})}</div><div><h3>${esc(n.n)}</h3>${facts(e)}</div></div>
+<div class="ca"><button class="go" data-y="ok">Yes, this is my card</button><button data-y="no">Wrong printing or foil</button><button data-y="skip">Skip for now</button></div>
+<p class="dm" style="margin-top:14px">Compare the set symbol, the border and the artist name.${Q(e)>1?` Your answer counts for all ${Q(e)} copies.`:''}</p>`}
+async function pickPrint(e){ck=e;const n=N[e.n],back=$('cw').open;pp={back,c:[]};if(!back)$('cw').showModal();$('cw').scrollTop=0;$('cwh').textContent=n.n;$('cwb').innerHTML='<p>Loading all printings.</p>';
+  let r;try{r=await mcaPrintings((e.b||e).z)}catch{if(ck===e)$('cwb').innerHTML=`<p>The printings could not be loaded. Close this and try again.</p>`;return}
+  if(ck!==e||!pp||!$('cw').open)return;pp.c=r.cards;
+  $('cwb').innerHTML=`<p>Which one do you have? Now set to ${esc(S[e.s].n)}, number ${esc(e.o)}, ${e.f?'foil':'not foil'}.${Q(e)>1?` Your choice counts for all ${Q(e)} copies.`:''}</p>${r.more?'<p class="dm">This card has very many printings. Only the newest are listed.</p>':''}
+${back||e.b?`<div class="ca" style="margin:0">${back?'<button data-y="back">Back</button>':''}${e.b?'<button data-y="undo">Back to the scanned printing</button>':''}</div>`:''}
+<div class="pp">${r.cards.map((c,i)=>`<div>${card(n,{z:c.z,pp:1})}<span class="cap"><b>${esc(c.s)}</b>, ${c.d.slice(0,4)}, number ${esc(c.o)}${c.b==='white'?', white border':c.b==='gold'?', gold border':''}</span>${[[c.n,0,'Not foil'],[c.f,1,'Foil']].filter(x=>x[0]).map(([,f,l])=>`<button data-p="${i}" data-f="${f}" class="${c.z===e.z&&+e.f===f?'now':''}">${l}${c.p[f]?' '+eur(c.p[f]):''}</button>`).join('')}</div>`).join('')}</div>`}
+const after=()=>{const b=pp?.back;if(b)chkCard();else{$('cw').close();if($('d').open&&cur)open(cur.n.i)}};
+$('cwb').onclick=x=>{const b=x.target.closest('button');if(!b||!ck)return;const e=ck,v=b.dataset;
+  if(v.y==='ok'){mark(e);chkCard()}else if(v.y==='no')pickPrint(e);else if(v.y==='skip'){skip.delete(e.i);skip.add(e.i);const t=todo();if(t.every(q=>skip.has(q.i)))skip=new Set([e.i]);chkCard()}
+  else if(v.y==='back')chkCard();else if(v.y==='undo'){const o={...ed[e.i]};delete o.v;delete o.y;if(Object.keys(o).length)ed[e.i]=o;else delete ed[e.i];save('edits/'+e.i,ed[e.i]||null);lay();totals();draw();if(view===4)valDraw();after()}
+  else if(v.p){const c=pp.c[v.p],f=+v.f,b0=e.b||e,old=price(e),same=c.z===b0.z&&f===+b0.f;mark(e,same?null:{z:c.z,a:c.a,s:c.s,d:c.d,o:c.o,r:c.r,w:c.w,f,p:c.p});after();const nw=price(e);say(same?'Confirmed.':`Corrected. The price went from ${old?eur(old):'unknown'} to ${nw?eur(nw):'unknown'}.`)}};
+$('cwx').onclick=()=>$('cw').close();$('cw').onclick=x=>{if(x.target===$('cw'))$('cw').close()};$('cw').onclose=()=>{ck=null;pp=null};
+$('ckg').onclick=()=>chkCard();
 $('tv').onclick=()=>tab(4);$('vall').onclick=()=>reset2({so:'price'});$('vrs').onclick=()=>reset2({fx:'res',so:'price'});
 $('vtop').onclick=$('vres').onclick=x=>{const b=x.target.closest('[data-n]');if(b)open(b.dataset.n)};
 $('vbx').onclick=x=>{const b=x.target.closest('[data-l]');if(b)reset2({fl:b.dataset.l,so:'price'})};
@@ -562,7 +648,7 @@ async function start(st){
     const [n,s,l,e]=await Promise.all(['names','sets','lists','copies'].map(async f=>{const r=await fetch(f+'.json');if(!r.ok)throw 0;return r.json()}));
     for(const x of n){N[x.i]=x;x.h=(x.n+' '+x.t+' '+x.x).toLowerCase()}for(const x of s)S[x.i]=x;for(const x of l)L[x.i]=x.n;E=e;
     const m={};for(const x of E){x.h=(x.a+' '+S[x.s].n).toLowerCase();(m[x.n]??=[]).push(x)}
-    G=n.map(x=>({n:x,e:m[x.i].sort((a,b)=>S[a.s].d<S[b.s].d?-1:1)})).sort((a,b)=>a.n.n.localeCompare(b.n.n));
+    lay();G=n.map(x=>({n:x,e:m[x.i].sort((a,b)=>S[a.s].d<S[b.s].d?-1:1)})).sort((a,b)=>a.n.n.localeCompare(b.n.n));
     $('fl').insertAdjacentHTML('beforeend',l.map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join(''));
     $('fs').insertAdjacentHTML('beforeend',s.sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join(''));
     if(st?.f){F.forEach((i,k)=>$(i).value=st.f[k]??'');cols=new Set(st.c);year=st.y||'';act=st.a||''}
@@ -582,8 +668,8 @@ async function store(){
   const got={};const on=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());
     for(const p in chain)if(chain[p].busy&&p.startsWith(c+'/')){const i=p.slice(c.length+1),v={edits:ed,stars,decks,photos}[c][i];v?o[i]=v:delete o[i]}
     f(o);if(!s.metadata?.fromCache)got[c]=1;const was=ready;ready=!!(got.edits&&got.stars&&got.decks);
-    if(E.length){totals();draw();if(!$('deck').contains(document.activeElement)||!was)deckDraw();if(view===3&&!P)playDraw();if(ready&&!was&&$('d').open)open(cur.n.i)}},()=>say('Saved changes could not be loaded. You can still browse.'));
-  on('edits',o=>ed=o);on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);
+    if(E.length){totals();draw();if(view===4&&!$('cw').open)valDraw();if(!$('deck').contains(document.activeElement)||!was)deckDraw();if(view===3&&!P)playDraw();if(ready&&!was&&$('d').open)open(cur.n.i)}},()=>say('Saved changes could not be loaded. You can still browse.'));
+  on('edits',o=>{ed=o;lay()});on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);
   assets=await window.claude.use('assets').catch(()=>null);if(assets&&$('d').open)open(cur.n.i);
 }
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
