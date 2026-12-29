@@ -2,8 +2,8 @@ import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from '
 import { readFileSync } from 'node:fs';
 
 const FILE = 'state.json';
-const COLS = ['edits', 'stars', 'decks', 'photos', 'cards'];
-const PATH = /^(edits|stars|decks|photos|cards)\/[\w-]{1,64}$/;
+const COLS = ['edits', 'stars', 'decks', 'photos', 'cards', 'drafts'];
+const PATH = /^(edits|stars|decks|photos|cards|drafts)\/[\w-]{1,64}$/;
 const seed = JSON.parse(readFileSync(new URL('../seed.json', import.meta.url), 'utf8'));
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'private, no-store' } });
 

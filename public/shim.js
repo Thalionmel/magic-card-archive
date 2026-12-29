@@ -1,7 +1,7 @@
 /* Runs the archive outside claude.ai: saves to /api/state, stores photos through /api/photo, and turns on real card images from Scryfall. */
 {
 window.MCA_SCANS=true;
-const C=['edits','stars','decks','photos','cards'],ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const C=['edits','stars','decks','photos','cards','drafts'],ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let S=null,queue=ls.get('mca-q')||{},subs={},timer=0,busy=false,last=0;
 const blank=()=>Object.fromEntries(C.map(c=>[c,{}]));
 const put=(s,p,d)=>{const[c,i]=p.split('/');if(d==null)delete s[c][i];else s[c][i]=d};

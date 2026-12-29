@@ -139,6 +139,14 @@ body.adding main{padding-bottom:110px!important}body.adding #msg{bottom:84px}
 </div></section>
 <style>
 #pset{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:end;max-width:900px;margin-top:18px}#pset h2,#pset p{grid-column:1/-1;margin:0}#pset h2{font-size:30px}#pset label{display:grid;gap:4px;font-weight:700}
+#psw{display:flex;gap:6px;margin-top:18px}#psw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dr h2{font-size:30px;margin:20px 0 6px}#dr h3{margin:22px 0 6px;font-size:20px}#dr p{max-width:65ch;margin:0 0 12px}#dr .dm{color:var(--dim)}
+.df{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:14px 0}.df{align-items:end}.df label{display:grid;gap:4px;font-weight:700}.df .ck{display:flex;gap:10px;grid-column:auto}.dm2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:760px}.dm2 button{text-align:start;padding:12px 14px;height:auto}.dm2 small{display:block;font-weight:500;color:var(--dim);font-size:15px;line-height:1.3}.dm2 [aria-pressed=true]{border:2px solid var(--hot)}
+#dbx{border-block:1px solid var(--line);margin:14px 0;max-width:900px}#dbx summary{font-weight:700;padding:11px 0;cursor:pointer;min-height:44px}#dbx>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 16px;padding-bottom:10px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px 8px;margin:10px 0}.dg button{all:unset;cursor:pointer;display:block;position:relative;border-radius:8px}.dg button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}.dg .cap{font-size:14px}
+.dl{list-style:none;padding:0;margin:0}.dl label{display:grid;grid-template-columns:28px 56px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;min-height:56px;cursor:pointer}.dl input{width:24px;height:24px;min-height:24px;accent-color:var(--hot);margin:0}.dl small{display:block;color:var(--dim);font-size:14px}.dl em{font-style:normal;font-weight:800;text-align:end;max-width:32vw;line-height:1.2}.dl .ok{opacity:.45}.dl strong{line-height:1.2;display:block}
+.dst{position:sticky;top:0;background:var(--bg);z-index:3;padding:10px 0 8px}.dst .pg{margin:8px 0 0}.dac{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dac [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lnd{display:flex;flex-wrap:wrap;gap:8px 18px}.lnd>span{display:flex;align-items:center;gap:8px;font-weight:700}.lnd .st{width:128px}
+#dzb .cd{max-width:330px;margin:0 auto 14px}#dzb .go{width:100%;min-height:52px}
 #vs{display:flex;gap:14px;max-width:460px;margin-top:22px;align-items:center}#vs>span{flex:1 1 0;max-width:210px}#vs b{font:700 30px Grenze,serif}
 #pbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}@media(max-width:600px){#pbar{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px}#pbar button{flex:none}}
 .mat{background:var(--deep);color:#f8eefa;margin-inline:calc(50% - 50vw);padding:14px calc(max(0px,50vw - 620px) + max(16px,4vw))}
@@ -186,6 +194,8 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 <h2>Reserved List</h2><p class="nt" id="vrn"></p><div class="vg" id="vres"></div><p><button id="vrs">Show all Reserved List cards</button></p>
 <h2>Value by box</h2><div id="vbx"></div></section>
 <section id="play" hidden>
+<div id="psw" role="group" aria-label="What to play"><button id="pw1" aria-pressed="true">Play table</button><button id="pw2" aria-pressed="false">Booster draft</button></div>
+<div id="dr" hidden></div>
 <form id="pset"><h2>Play with your decks</h2><p>Shuffle up and try a deck. You move the cards, as on a real table, and nothing here changes your collection.</p>
 <label for="p1">Your deck<select id="p1"></select></label>
 <label for="p2">Play against<select id="p2"></select></label>
@@ -198,6 +208,7 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 </div></section>
 <p class="legal">Card images come from Scryfall and are © Wizards of the Coast. This archive is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 </main>
+<dialog id="dz" aria-labelledby="dzh"><div class="cwt"><h2 id="dzh"></h2><button id="dzx">Close</button></div><div class="cwb" id="dzb"></div></dialog>
 <div id="pd" hidden><div id="pc"></div><div class="pi"><div class="ph"><span><strong id="pdn"></strong><small id="pdt"></small></span><button id="pdx">Close</button></div><p id="pdr"></p></div><div id="pa"></div></div>
 <dialog id="z" aria-labelledby="zh"><div id="zt"><h2 id="zh"></h2><button id="zx">Close</button></div><div id="zb"></div></dialog>
 <div id="dock" hidden><b id="dk"></b><button id="do">Back to deck</button></div>
@@ -227,6 +238,7 @@ dialog::backdrop{background:#170b1bcc}
 <script src="shim.js"></script>
 <script src="art.js"></script>
 <script src="reader.js"></script>
+<script src="draft.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),fmt=n=>n.toLocaleString('en-GB');
@@ -246,7 +258,7 @@ scan=(n,o,z)=>`<span class="cd sc" data-z="${z}" data-n="${n.i}" data-o="${esc(J
 card=(n,o={})=>{const z=o.z||sid(n);if(z&&!photos[n.i]&&!o.draw)return scan(n,o,z);const k=key(n.c),pt=o.pt??n.p?.replace('Loyalty ','')??'',ph=pic(n);return `<span class="cd${/Legendary/.test(n.t)?' leg':''}${o.foil?' foil':''}${pt?' hp':''}" style="--k:var(--${k});--n1:${NK[k]}"><span class="in"><span class="ar">${window.cardArt?cardArt(n):''}${o.cost===false?'':`<span class="co">${mana(n.m||'')}</span>`}${o.star?'<span class="st1">★</span>':''}${pt&&!ph?`<span class="pt">${esc(pt)}</span>`:''}</span><span class="tx"><span class="nm1">${esc(n.n)}</span><span class="ty">${esc(n.t)}</span></span></span>${ph}${ph&&o.pt?`<span class="pt">${esc(pt)}</span>`:''}${o.q?`<span class="qt">${o.q}×</span>`:''}</span>`},
 cover=a=>a.filter(n=>!land(n)).sort((x,y)=>(/Legendary/.test(y.t)-/Legendary/.test(x.t))||(y.v-x.v))[0]||a[0],
 F=['q','fl','ft','fs','fr','fx','so'];
-const FM={casual:['Casual, 60 cards',60,''],modern:['Modern',60,'m'],pauper:['Pauper',60,'p'],legacy:['Legacy',60,'l'],vintage:['Vintage',60,'v'],pioneer:['Pioneer',60,'i'],standard:['Standard',60,'s'],commander:['Commander',100,'c']};
+const FM={casual:['Casual, 60 cards',60,''],modern:['Modern',60,'m'],pauper:['Pauper',60,'p'],legacy:['Legacy',60,'l'],vintage:['Vintage',60,'v'],pioneer:['Pioneer',60,'i'],standard:['Standard',60,'s'],commander:['Commander',100,'c'],limited:['Draft deck',40,'']};
 let photos={},assets=null,gal=true,P=null,sel=null,att=null,past=[],decks={},act='',adding=false,view=0,hand=[],pile=[],N={},S={},L={},E=[],G=[],ed={},stars={},db=null,ready=false,cols=new Set,year='',lim=60,res=[],cur=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;try{$('msg').hidePopover();$('msg').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>{$('msg').hidden=true;try{$('msg').hidePopover()}catch{}},3500)};
 const Q=e=>ed[e.i]?.q??e.q,LI=e=>ed[e.i]?.l??e.l,yr=e=>S[e.s].d.slice(0,4);
@@ -392,14 +404,15 @@ const plus=i=>{const q=inDeck(i);return `<button class="plus ${q?'has':''}" data
 const put=d=>{decks[act]=d;save('decks/'+act,{...d,u:Date.now()});hand=[]};
 function bump(i,by){const d=D();if(!d||!ready)return;const c={...d.c},q=Math.max(0,(c[i]||0)+by);q?c[i]=q:delete c[i];const o={...d,c};if(!q&&o.k==i)o.k='';put(o);dock();if(keep)deckDraw();
   if(by>0){const n=N[i],mx=limit(n,d.f);if(q>mx)say(`${FM[d.f][0]} allows ${mx} of this card.`);else if(q>own(i))say(`You own ${own(i)} of this card.`);else if(!basic(n)&&q>free(i,act))say(`Shared card: ${who(i,act)} ${uses(i,act).length>1?'need':'needs'} it too. You own ${own(i)}.`)}}
-const limit=(n,f)=>anyNo(n)?1e9:f==='commander'?1:f==='vintage'&&n.z?1:4;
-const dock=()=>{const d=D();if(d)$('dk').textContent=`${d.n}: ${sizeOf(d)} of ${FM[d.f][1]}`};
-function checks(d,id=act){const o=[],t=sizeOf(d),[fn,z]=FM[d.f],cs=cardsOf(d),nm=a=>a.slice(0,5).map(n=>n.n).join(', ')+(a.length>5?` and ${a.length-5} more`:'');
+const limit=(n,f)=>anyNo(n)||f==='limited'?1e9:f==='commander'?1:f==='vintage'&&n.z?1:4;
+const dock=()=>{const d=D();if(d)$('dk').textContent=`${d.n}: ${sizeOf(d)} of ${d.z||FM[d.f][1]}`};
+function checks(d,id=act){const o=[],t=sizeOf(d),[fn]=FM[d.f],z=d.z||FM[d.f][1],cs=cardsOf(d),nm=a=>a.slice(0,5).map(n=>n.n).join(', ')+(a.length>5?` and ${a.length-5} more`:'');
   if(t<z)o.push(`Add ${z-t} more ${z-t===1?'card':'cards'}.`);else if(d.f==='commander'&&t>z)o.push(`Take out ${t-z}. Commander decks are exactly 100.`);
   if(d.f==='commander'&&!N[d.k])o.push('Choose a commander from your legendary creatures below.');
   const many=cs.filter(([n,q])=>q>limit(n,d.f)).map(x=>x[0]);if(many.length)o.push(`Too many copies: ${nm(many)}.`);
   const ill=cs.filter(([n])=>!legal(n,d.f)).map(x=>x[0]);if(ill.length)o.push(`Not legal in ${fn}: ${nm(ill)}.`);
   if(d.f==='commander'&&N[d.k]){const k=ident(N[d.k]),x=cs.filter(([n])=>!ident(n).every(c=>k.includes(c))).map(x=>x[0]);if(x.length)o.push(`Outside your commander's colours: ${nm(x)}.`)}
+  if(d.f==='limited')return o;
   const sh=cs.filter(([n,q])=>q>own(n.i)).map(x=>x[0]);if(sh.length)o.push(`More copies than you own: ${nm(sh)}.`);
   const cl=cs.filter(([n,q])=>!basic(n)&&q<=own(n.i)&&q>free(n.i,id)).map(x=>x[0]);if(cl.length)o.push(`Shared with another deck: ${nm(cl)}.`);return o}
 const GR=['Creature','Planeswalker','Instant','Sorcery','Artifact','Enchantment','Land'],GN=['Creatures','Planeswalkers','Instants','Sorceries','Artifacts','Enchantments','Lands'];
@@ -412,7 +425,7 @@ function deckDraw(){
     $('dks').innerHTML=ks.map(i=>{const x=decks[i],o={},p=checks(x,i);cardsOf(x).forEach(([n,q])=>o[key(n.c)]=(o[key(n.c)]||0)+q);return `<button data-k="${esc(i)}">${cardsOf(x).length?thumb(N[x.k]||cover(cardsOf(x).map(c=>c[0])),150):''}<strong>${esc(x.n)}</strong><em>${sizeOf(x)}</em><small>${FM[x.f][0]}. ${p.length?p.length+(p.length===1?' thing':' things')+' to fix':'Ready to play'}</small><span>${strip(o)}</span></button>`}).join('');return}
   if(document.activeElement!==$('kn'))$('kn').value=d.n;$('kf').value=d.f;$('kx').checked=!d.x;if(document.activeElement!==$('kt'))$('kt').value=d.o||'';if($('nt').dataset.k!==act){$('nt').dataset.k=act;$('nt').open=!!d.o}
   const cs=cardsOf(d),t=sizeOf(d),ls=cs.filter(([n])=>land(n)).reduce((a,x)=>a+x[1],0),bad=checks(d);
-  $('size').textContent=`${t} of ${FM[d.f][1]} cards`;$('chk').innerHTML=bad.length?bad.map(b=>`<li class="bad">${esc(b)}</li>`).join(''):`<li>Ready to play in ${FM[d.f][0]}.</li>`;
+  $('size').textContent=`${t} of ${d.z||FM[d.f][1]} cards`;$('chk').innerHTML=bad.length?bad.map(b=>`<li class="bad">${esc(b)}</li>`).join(''):`<li>Ready to play in ${FM[d.f][0]}.</li>`;
   const cv=Array.from({length:8},()=>({t:0}));let sm=0,sn=0;for(const[n,q]of cs)if(!land(n)){const b=cv[Math.min(7,Math.floor(n.v))],k=key(n.c);b[k]=(b[k]||0)+q;b.t+=q;sm+=n.v*q;sn+=q}
   const mx=Math.max(1,...cv.map(b=>b.t));$('ch').textContent=sn?`Mana curve, average ${(sm/sn).toFixed(1)}`:'Mana curve';
   $('cur').innerHTML=cv.map((b,i)=>`<div aria-label="${b.t} cards cost ${i}${i===7?' or more':''}">${b.t||''}${CK.map(c=>b[c]?`<i style="height:${b[c]/mx*105}px;background:var(--${c})"></i>`:'').join('')}<b>${i}${i===7?'+':''}</b></div>`).join('');
@@ -622,6 +635,82 @@ $('ano').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.d
 function anLog(){const c=anlog.reduce((a,x)=>a+x.q,0),v=anlog.reduce((a,x)=>a+x.q*(x.p||0),0);$('ana').innerHTML=anlog.length?`<h3>Added just now: ${c} ${c===1?'card':'cards'}${v?', worth about '+about(v):''}</h3>`+anlog.map((x,i)=>`<div class="ar1">${art1(x.z)}<span><strong>${x.q>1?x.q+' × ':''}${esc(x.n)}</strong><small>${esc(x.s)}${x.f?', foil':''}</small><small>${esc(L[x.l])}</small></span><button data-u="${i}" aria-label="Undo adding ${esc(x.n)}">Undo</button></div>`).join(''):''}
 $('ana').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;const o=anlog.splice(b.dataset.u,1)[0],e=E.find(e=>e.i===o.id);
   if(e){const q=Math.max(0,Q(e)-o.q);if(!q&&e.nw){const a={...adds};delete a[o.id];adds=a;join();save('cards/'+o.id,null);if(ed[o.id]){delete ed[o.id];save('edits/'+o.id,null)}totals();draw()}else change(e,'q',q);if(view===4)valDraw()}anLog();say('Undone.')};
+/* ---------- booster draft: DR is the running draft. real = with real cards, phone = on this phone. Cards are entry ids. ---------- */
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let DR=LS.get('mca-draft'),dsv={},pdr=!!DR,EM=null,dset={m:'phone',pl:4,pk:3,sz:15,hu:1,cap:20,era:'',off:null,free:true,...LS.get('mca-dset')},dview='pull',dhide=false,dq='',darm=false;
+const ent=i=>{if(!EM||EM.size!==E.length)EM=new Map(E.map(e=>[e.i,e]));return EM.get(i)},nm=i=>N[ent(i)?.n]||{n:'Unknown card',t:'',x:'',m:'',c:'C',p:'',v:0,g:''},keepD=()=>LS.set('mca-draft',DR);
+function draftSync(o){dsv=o;const s=o.now;if(s&&DR?.id!==s.id&&(!DR||DR.m==='real')){DR={...s,got:{},sync:1};pdr=true;keepD()}else if(s&&DR?.id===s.id&&!DR.sync){DR.sync=1;keepD()}else if(!s&&DR?.m==='real'&&DR.sync){DR=null;keepD()}if(view===3&&!P&&pdr&&E.length)draftDraw()}
+const offBoxes=()=>dset.off||Object.keys(L).filter(l=>stars['box-'+l]);
+function draftPool(){const off=new Set(offBoxes().map(String)),real=dset.m==='real',fr={},o=[];for(const e of E){const n=N[e.n],q=Q(e);if(!q||off.has(String(LI(e))))continue;const y=+yr(e);if(dset.era==='old'&&y>2003||dset.era==='new'&&y<2004)continue;if(real&&dset.cap&&price(e)>dset.cap)continue;
+    let k=q;if(real&&dset.free){fr[n.i]??=free(n.i);k=Math.min(q,fr[n.i]);fr[n.i]-=k}if(k>0)o.push({e:e.i,n,r:e.r,q:k})}return o}
+const PN=['White','Blue','Black','Red','Green'],twoN=t=>[...t].map(c=>CN[c].toLowerCase()).join(' and '),seatDeck=s=>{const c={};for(const i of s.main){const k=ent(i)?.n;if(k!=null)c[k]=(c[k]||0)+1}for(const b in s.land){const g=G.find(g=>g.n.n===BL[b]);if(g&&s.land[b])c[g.n.i]=(c[g.n.i]||0)+s.land[b]}return c};
+const opt=(a,v)=>a.map(([x,l])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${l}</option>`).join('');
+const dsize=d=>d.pk*d.sz>=40?40:d.pk*d.sz>=26?30:20;
+function draftDraw(){psw();const b=$('dr');if(!E.length)return;if(!DR){draftSetup(b);return}if(DR.m==='real')return draftReal(b);if(DR.done)return draftDeck(b);draftPick(b)}
+function draftSetup(b){const s=dset,real=s.m==='real',pool=draftPool(),have=Object.values(pool.filter(x=>mcaDraft.fit(x.n)).reduce((a,x)=>(a[x.n.i]=Math.min(2,(a[x.n.i]||0)+x.q),a),{})).reduce((x,y)=>x+y,0),need=s.pl*s.pk*s.sz,off=new Set(offBoxes().map(String)),op=$('dbx')?.open;
+  b.innerHTML=`<h2>Booster draft from your cards</h2><p>Everyone opens a pack, takes one card and passes the rest on. From the cards you took, you build a deck with ${dsize(s)} cards.</p>
+<div class="dm2" role="group" aria-label="Kind of draft"><button data-s="m" data-v="phone" aria-pressed="${!real}">On this phone<small>Play at once, against computer players or by handing the phone around.</small></button><button data-s="m" data-v="real" aria-pressed="${real}">With real cards<small>You get a list of which cards to take out of which box, and which pack they go in.</small></button></div>
+<div class="df"><label>Players<select data-s="pl">${opt([2,3,4,5,6,7,8].map(x=>[x,x]),s.pl)}</select></label>${real?'':`<label>People on this phone<select data-s="hu">${opt([1,2,3,4].filter(x=>x<=s.pl).map(x=>[x,x]),Math.min(s.hu,s.pl))}</select></label>`}
+<label>Packs for each player<select data-s="pk">${opt([[2,2],[3,3],[4,4]],s.pk)}</select></label><label>Cards in a pack<select data-s="sz">${opt([[9,9],[11,11],[15,15]],s.sz)}</select></label><label>Cards from<select data-s="era">${opt([['','All years'],['old','Up to 2003'],['new','2004 and later']],s.era)}</select></label>
+${real?`<label>Leave out cards over<select data-s="cap">${opt([[5,'€5'],[10,'€10'],[20,'€20'],[50,'€50'],[0,'No limit']],s.cap)}</select></label>`:''}</div>
+${real?`<label class="ck"><input type="checkbox" data-s="free" ${s.free?'checked':''}>Leave out cards that my decks need</label>`:''}
+<details id="dbx" ${op?'open':''}><summary>Boxes used: ${Object.keys(L).length-off.size} of ${Object.keys(L).length}</summary><p class="dm">${real?'Untick a box if you do not want to open it. ':''}Boxes marked as built decks start unticked.</p><div>${Object.keys(L).sort((x,y)=>L[x].localeCompare(L[y])).map(l=>`<label class="ck"><input type="checkbox" data-bx="${l}" ${off.has(l)?'':'checked'}>${esc(L[l])}</label>`).join('')}</div></details>
+<p>${need} cards are needed, and ${fmt(have)} can be used.${s.pk*s.sz<40?` With fewer than 40 cards for each player, decks have ${dsize(s)} cards.`:''}${have<need?' <b>That is too few. Use more boxes, fewer players or smaller packs.</b>':''}</p>
+<button class="go" id="dgo" ${have<need?'disabled':''}>${real?'Make the packs':'Open the first pack'}</button>`}
+function draftStart(){const s=dset,r=mcaDraft.packs(draftPool(),{count:s.pl*s.pk,size:s.sz});if(!r.packs)return say('There are too few cards for these packs. Use more boxes or smaller packs.');const id=Date.now().toString(36);darm=false;
+  if(s.m==='real'){DR={id,m:'real',pl:s.pl,pk:s.pk,sz:s.sz,packs:r.packs,got:{}};dview='pull';dhide=false;dq='';const{got,...d}=DR;dsv={now:d};save('drafts/now',d)}
+  else{const hu=Math.min(s.hu,s.pl);DR={id,m:'phone',pl:s.pl,pk:s.pk,sz:s.sz,hu,packs:r.packs,r:0,p:0,h:0,hide:hu>1,cur:r.packs.slice(0,s.pl),seats:Array.from({length:s.pl},(_,k)=>({n:k<hu?(hu>1?'Player '+(k+1):'You'):'Computer '+(k-hu+1),pool:[]}))}}
+  keepD();draftDraw();$('psw').scrollIntoView()}
+/* people sit spread around the table, so packs also pass through the computer players */
+function draftTake(i){const d=DR,h=d.h,c=d.cur[h];d.seats[h].pool.push(c.splice(i,1)[0]);d.h++;
+  if(d.h>=d.hu){for(let k=d.hu;k<d.pl;k++){const c=d.cur[k];d.seats[k].pool.push(c.splice(mcaDraft.pick(c.map(nm),d.seats[k].pool.map(nm)),1)[0])}
+    d.h=0;d.p++;if(d.p>=d.sz){d.p=0;d.r++;if(d.r>=d.pk)return draftEnd();d.cur=d.packs.slice(d.r*d.pl,(d.r+1)*d.pl).map(x=>[...x])}else d.cur=d.r%2?[...d.cur.slice(1),d.cur[0]]:[d.cur.at(-1),...d.cur.slice(0,-1)]}
+  d.hide=d.hu>1;keepD();draftDraw();$('psw').scrollIntoView()}
+function draftEnd(){const d=DR;d.done=1;d.h=0;d.hide=d.hu>1;delete d.packs;delete d.cur;for(const s of d.seats){const T=dsize(d),k=mcaDraft.deck(s.pool.map(nm),{spells:Math.round(T*.575),lands:T-Math.round(T*.575)}),m=new Set(k.main);s.main=s.pool.filter((_,i)=>m.has(i));s.side=s.pool.filter((_,i)=>!m.has(i));s.land=k.basics;s.t=k.t}keepD();draftDraw();$('psw').scrollIntoView()}
+const dcard=(i,a)=>`<button data-z="${a}" aria-label="${esc(nm(i).n)}">${card(nm(i),{z:ent(i)?.z})}</button>`,byCol=a=>[...a].sort((x,y)=>{const p=nm(x),q=nm(y),k=n=>CK.indexOf(key(n.c));return k(p)-k(q)||p.v-q.v||p.n.localeCompare(q.n)});
+const handOver=b=>{const s=DR.seats[DR.h];b.innerHTML=`<h2>Hand the phone to ${esc(s.n)}</h2><p>Nobody else should look now.</p><button class="go" data-a="show">I am ${esc(s.n)}</button>`};
+const endBtn=t=>`<button data-a="end">${darm?'Tap again to end it for good':t}</button>`;
+function draftPick(b){const d=DR,s=d.seats[d.h],c=d.cur[d.h];if(d.hide)return handOver(b);
+  b.innerHTML=`<h2>Pack ${d.r+1} of ${d.pk}, card ${d.p+1} of ${d.sz}</h2><p>${d.hu>1?esc(s.n)+': tap':'Tap'} a card to see it large and take it.${d.p===0&&d.r?` Packs now go to the ${d.r%2?'right':'left'}.`:''}</p>
+<div class="dg">${c.map((i,k)=>dcard(i,'t'+k)).join('')}</div>
+<h3>Your cards: ${s.pool.length}</h3>${s.pool.length?`<p>${strip2(s.pool)}</p><div class="dg">${byCol(s.pool).map(i=>dcard(i,'l'+i)).join('')}</div>`:'<p class="dm">The cards you take appear here. Two colours are usually enough for a deck.</p>'}
+<div class="dac">${endBtn('Stop this draft')}</div>`}
+const strip2=a=>{const o={};for(const i of a){const k=key(nm(i).c);o[k]=(o[k]||0)+1}return CK.filter(c=>o[c]).map(c=>`${CN[c]} ${o[c]}`).join(', ')};
+function draftDeck(b){const d=DR,s=d.seats[d.h];if(d.hide)return handOver(b);const T=dsize(d),ln=Object.values(s.land).reduce((x,y)=>x+y,0),z=s.main.length+ln,cr=s.main.filter(i=>/Creature/.test(nm(i).t)).length;
+  b.innerHTML=`<h2>${d.hu>1?esc(s.n)+': build':'Build'} your deck</h2><p>This is a first suggestion in ${twoN(s.t)}. Tap a card to move it in or out.</p>
+<p><b>${z} cards</b>${z===T?'. That is right for this draft':z<T?`. Add ${T-z} more`:`. ${z-T} more than you need`}. ${cr} creatures, ${ln} basic lands.</p>
+<div class="dac"><button class="go" data-a="save" ${z<T?'disabled':''}>Save as a deck</button><button data-a="play" ${z<T?'disabled':''}>Play it now</button><label>against <select id="dvs" aria-label="Play against">${d.seats.map((x,k)=>k===d.h?'':`<option value="r:${k}">${esc(x.n)} (${twoN(x.t)})</option>`).join('')}<option value="">nobody</option></select></label>${d.hu>1?`<button data-a="next">Next player</button>`:''}</div>
+<h3>Basic lands</h3><div class="lnd">${[...CI].map(c=>`<span>${BL[c]}<span class="st"><button data-a="l-${c}" aria-label="One ${BL[c]} fewer">−</button><span>${s.land[c]||0}</span><button data-a="l+${c}" aria-label="One ${BL[c]} more">+</button></span></span>`).join('')}</div>
+<h3>In the deck: ${s.main.length}</h3><div class="dg">${byCol(s.main).map(i=>dcard(i,'o'+i)).join('')}</div><h3>Left out: ${s.side.length}</h3><div class="dg">${byCol(s.side).map(i=>dcard(i,'i'+i)).join('')}</div><div class="dac">${endBtn('End this draft')}</div>`}
+function draftReal(b){const d=DR,all=d.packs.flatMap((p,k)=>p.map((i,j)=>({i,k:k+1,id:k+'.'+j}))).filter(x=>ent(x.i)),back=dview==='back',tk=back?(d.ret??={}):d.got,dn=all.filter(x=>tk[x.id]).length;
+  const row=x=>{const e=ent(x.i),n=nm(x.i);return `<li><label class="${tk[x.id]?'ok':''}"><input type="checkbox" data-t="${x.id}" ${tk[x.id]?'checked':''}>${thumb(n,40)}<span><strong>${esc(n.n)}</strong><small>${esc(S[e.s].n)}${e.f?', foil':''}</small></span><em>${back?esc(L[LI(e)]):'Pack '+x.k}</em></label></li>`};
+  const vis=all.filter(x=>!(dhide&&tk[x.id])&&(!dq||nm(x.i).n.toLowerCase().includes(dq))),byN=(x,y)=>nm(x.i).n.localeCompare(nm(y.i).n);let h='';
+  if(back)h=`<ul class="dl">${vis.sort(byN).map(row).join('')}</ul>`;
+  else{const g={};for(const x of vis)(g[LI(ent(x.i))]??=[]).push(x);h=Object.keys(g).sort((p,q)=>g[q].length-g[p].length).map(l=>`<h3>${esc(L[l])}: ${g[l].length}</h3><ul class="dl">${g[l].sort(byN).map(row).join('')}</ul>`).join('')}
+  const bl=[...CI].map(c=>{const g=G.find(g=>g.n.n===BL[c]);return `${BL[c]} ${g?own(g.n.i):0}`}).join(', '),np=d.pl*d.pk;
+  b.innerHTML=`<h2>Draft for ${d.pl} players</h2><p>${np} packs with ${d.sz} cards each. ${back?'Take the cards in any order, find them here by name, and see which box they belong in.':`Lay out ${np} piles, take the cards out of each box and put them on the pile with their pack number. Then everyone gets ${d.pk} piles.`}</p>
+${back?'':`<p class="dm">Want to be surprised by the packs yourself? Ignore the numbers, shuffle everything together and deal piles of ${d.sz}. For the decks, each player needs about ${Math.round(dsize(d)*.425)} basic lands. You own: ${bl}.</p>`}
+<div class="dac"><button data-a="pull" aria-pressed="${!back}">Take out</button><button data-a="back" aria-pressed="${back}">Put back</button></div>
+<div class="dst"><b>${dn} of ${all.length} ${back?'put back':'taken out'}</b><div class="pg"><i style="width:${dn/all.length*100}%"></i></div></div>
+<div class="df"><input id="dq" type="search" placeholder="Find a card" aria-label="Find a card" value="${esc(dq)}"><label class="ck"><input type="checkbox" data-a="hide" ${dhide?'checked':''}>Hide the ticked ones</label></div>
+<div id="drl">${h||'<p class="none">Nothing left here.</p>'}</div><div class="dac">${endBtn('End this draft')}</div>`}
+const dset1=(k,v)=>{dset[k]=v;LS.set('mca-dset',dset);draftDraw()};
+$('pw1').onclick=()=>{pdr=false;psw();playDraw()};$('pw2').onclick=()=>{pdr=true;psw();playDraw()};
+const psw=()=>{$('pw1').setAttribute('aria-pressed',!pdr);$('pw2').setAttribute('aria-pressed',pdr)};psw();
+$('dr').addEventListener('change',x=>{const t=x.target,v=t.dataset;if(v.bx){const o=new Set(offBoxes().map(String));t.checked?o.delete(v.bx):o.add(v.bx);return dset1('off',[...o])}
+  if(v.s)return dset1(v.s,t.type==='checkbox'?t.checked:v.s==='era'?t.value:+t.value);if(v.a==='hide'){dhide=t.checked;return draftDraw()}
+  if(v.t){const k=dview==='back'?DR.ret:DR.got;t.checked?k[v.t]=1:delete k[v.t];keepD();if(dhide)return draftDraw();t.closest('label').classList.toggle('ok',t.checked);const n=Object.keys(k).length,a=DR.packs.flat().length,s=$('dr').querySelector('.dst');s.querySelector('b').textContent=`${n} of ${a} ${dview==='back'?'put back':'taken out'}`;s.querySelector('i').style.width=n/a*100+'%'}});
+$('dr').addEventListener('input',x=>{if(x.target.id==='dq'){dq=x.target.value.toLowerCase();const p=x.target.selectionStart;draftDraw();$('dq').focus();$('dq').setSelectionRange(p,p)}});
+$('dr').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.dataset;if(b.id==='dgo')return draftStart();if(v.s)return dset1(v.s,v.v);if(v.z)return draftCard(v.z);const a=v.a,d=DR;if(!a)return;if(a!=='end')darm=false;
+  if(a==='end'){if(!darm){darm=true;draftDraw();return $('dr').querySelector('[data-a=end]').focus({preventScroll:true})}darm=false;const r=d.m==='real';DR=null;keepD();if(r){dsv={};save('drafts/now',null)}return draftDraw()}
+  if(a==='show'){d.hide=false}else if(a==='pull'||a==='back'){dview=a;dhide=false;dq=''}else if(a==='next'){d.h=(d.h+1)%d.hu;d.hide=true}
+  else if(a[0]==='l'&&a.length===3){const s=d.seats[d.h],c=a[2];s.land[c]=Math.max(0,(s.land[c]||0)+(a[1]==='+'?1:-1))}
+  else if(a==='save')return draftSave();else if(a==='play'){keepD();return begin('r:'+d.h,$('dvs').value,20)}keepD();draftDraw()};
+function draftSave(){const s=DR.seats[DR.h];if(!ready)return say('Decks are still loading. Try again in a moment.');const side={};for(const i of s.side)side[nm(i).n]=(side[nm(i).n]||0)+1;
+  newDeck({n:`Draft ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'})}${DR.hu>1?', '+s.n:''}`,f:'limited',c:seatDeck(s),k:'',b:'',x:1,z:dsize(DR),o:('Drafted in '+twoN(s.t)+'. Left out: '+Object.entries(side).map(([n,q])=>(q>1?q+' ':'')+n).join(', ')+'.').slice(0,3900)});tab(2);scrollTo(0,0);say('Saved in your decks.')}
+function draftCard(z){const a=z[0],k=z.slice(1),i=a==='t'?DR.cur[DR.h][+k]:k,n=nm(i);if(a==='o'||a==='i'){const s=DR.seats[DR.h],f=a==='o'?s.main:s.side,t=a==='o'?s.side:s.main,j=f.indexOf(i);if(j>=0)t.push(f.splice(j,1)[0]);keepD();const y=scrollY;draftDraw();scrollTo(0,y);return}
+  $('dzh').textContent=n.n;$('dzb').innerHTML=`${card(n,{z:ent(i)?.z,foil:ent(i)?.f})}${a==='t'?`<button class="go" id="dzp">Take this card</button>`:''}<p style="margin:14px 0 0;white-space:pre-line">${mana(n.x)}</p>`;if(a==='t')$('dzp').onclick=()=>{$('dz').close();draftTake(+k)};$('dz').showModal();$('dz').scrollTop=0}
+$('dzx').onclick=()=>$('dz').close();$('dz').onclick=x=>{if(x.target===$('dz'))$('dz').close()};
 /* ---------- check list: confirm or correct the printing of the cards that matter most for the total ---------- */
 const PRICEY=20,FOILY=5;let ck=null,skip=new Set,pp=null;
 const todo=()=>{const a=E.filter(e=>Q(e)&&e.z&&!ed[e.i]?.y&&(price(e)>=PRICEY||e.f&&price(e)>=FOILY)),w={};for(const e of a)w[LI(e)]=(w[LI(e)]||0)+Q(e)*price(e);return a.sort((x,y)=>skip.has(x.i)-skip.has(y.i)||w[LI(y)]-w[LI(x)]||LI(x)-LI(y)||price(y)-price(x))};
@@ -660,7 +749,7 @@ $('tp').onclick=()=>tab(3);
 const ZN={hand:'Hand',lib:'Library',gy:'Graveyard',ex:'Exile',cmd:'Command zone'};
 const inf=c=>c.k||N[c.i]||{n:'Unknown card',t:'',x:'',m:'',c:'C',p:'',v:0};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const listOf=v=>{const o={};if(v[0]==='d'){const d=decks[v.slice(2)];if(!d)return null;cardsOf(d).forEach(([n,q])=>o[n.i]=q);return{n:d.n,c:o,k:d.f==='commander'?d.k:''}}
+const listOf=v=>{const o={};if(v[0]==='r'){const s=DR?.seats?.[+v.slice(2)];return s?.main?{n:s.n,c:seatDeck(s),k:''}:null}if(v[0]==='d'){const d=decks[v.slice(2)];if(!d)return null;cardsOf(d).forEach(([n,q])=>o[n.i]=q);return{n:d.n,c:o,k:d.f==='commander'?d.k:''}}
   const l=v.slice(2);for(const e of E)if(LI(e)==l&&Q(e)&&playable(N[e.n]))o[e.n]=(o[e.n]||0)+Q(e);return{n:L[l]||'Deck',c:o,k:''}};
 let uid=1;
 function side(v,k,life){const d=listOf(v);if(!d)return null;const lib=[],cmd=[];for(const i in d.c)for(let q=0;q<d.c[i];q++){const c={u:'c'+uid++,i,o:k};if(i==d.k&&!cmd.length)cmd.push(c);else lib.push(c)}mix(lib);return{v,n:d.n,life,mu:0,hand:lib.splice(0,7),lib,bf:[],gy:[],ex:[],cmd}}
@@ -681,7 +770,8 @@ function mat(k,near){const s=P.s[k],f=s.bf.filter(c=>!c.at||!where(c.at)),l=f.fi
   <div class="zs">${near?`<button data-dr="${k}">Draw</button>`:''}<button data-z="${k},lib">Library ${s.lib.length}</button><button data-z="${k},gy">Graveyard ${s.gy.length}</button><button data-z="${k},ex">Exile ${s.ex.length}</button>${s.cmd.length?`<button data-z="${k},cmd">Commander</button>`:''}</div>
   ${f.length?'':`<p class="lbl">Nothing on the table yet.${near?' Tap a card in your hand to play it.':''}</p>`}<div class="gr">${(near?o:l).map(c=>tile(c,'bf')).join('')}</div><div class="gr">${(near?l:o).map(c=>tile(c,'bf')).join('')}</div>${at.length?`<p class="lbl">Attached</p><div class="gr">${at.map(c=>tile(c,'bf')).join('')}</div>`:''}</div>`}
 function playDraw(){
-  $('pset').hidden=!!P;$('ptab').hidden=!P;try{P?localStorage.setItem('mca-play',JSON.stringify(P)):localStorage.removeItem('mca-play')}catch{}snap();
+  try{P?localStorage.setItem('mca-play',JSON.stringify(P)):localStorage.removeItem('mca-play')}catch{}snap();
+  $('psw').hidden=!!P;$('dr').hidden=!!P||!pdr;$('pset').hidden=!!P||pdr;$('vs').hidden=pdr&&!P;$('ptab').hidden=!P;if(pdr&&!P){draftDraw();return}
   if(!P){pick(null);const a=$('p1').value,b=$('p2').value,cn=v=>v.reduce((x,y)=>x+y,0),bq={};for(const e of E)if(playable(N[e.n]))bq[LI(e)]=(bq[LI(e)]||0)+Q(e);
     const ds=Object.keys(decks).filter(i=>sizeOf(decks[i])>=7).sort((x,y)=>decks[y].u-decks[x].u),bl=Object.keys(L).filter(l=>bq[l]>=40&&bq[l]<=110),op=(v,n,q)=>`<option value="${esc(v)}">${esc(n)} (${q})</option>`,g=(t,x)=>x.length?`<optgroup label="${t}">${x.join('')}</optgroup>`:'';
     const h=g('Decks you made here',ds.map(i=>op('d:'+i,decks[i].n,sizeOf(decks[i]))))+g('Built decks',bl.filter(l=>stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])))+g('Deck-sized boxes',bl.filter(l=>!stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])));
@@ -770,10 +860,10 @@ async function start(st){
 async function store(){
   db=await window.claude?.use?.('db').catch(()=>null);if(!db)return;
   const got={};const on=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());
-    for(const p in chain)if(chain[p].busy&&p.startsWith(c+'/')){const i=p.slice(c.length+1),v={edits:ed,stars,decks,photos,cards:adds}[c][i];v?o[i]=v:delete o[i]}
+    for(const p in chain)if(chain[p].busy&&p.startsWith(c+'/')){const i=p.slice(c.length+1),v={edits:ed,stars,decks,photos,cards:adds,drafts:dsv}[c][i];v?o[i]=v:delete o[i]}
     f(o);if(!s.metadata?.fromCache)got[c]=1;const was=ready;ready=!!(got.edits&&got.stars&&got.decks);
     if(E.length){totals();draw();if(view===4&&!$('cw').open)valDraw();if(!$('deck').contains(document.activeElement)||!was)deckDraw();if(view===3&&!P)playDraw();if(ready&&!was&&$('d').open)open(cur.n.i)}},()=>say('Saved changes could not be loaded. You can still browse.'));
-  on('edits',o=>{ed=o;lay()});on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);on('cards',o=>{adds=o;join();lay()});
+  on('edits',o=>{ed=o;lay()});on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);on('cards',o=>{adds=o;join();lay()});on('drafts',draftSync);
   assets=await window.claude.use('assets').catch(()=>null);if(assets&&$('d').open)open(cur.n.i);
 }
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
