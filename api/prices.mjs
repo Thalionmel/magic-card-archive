@@ -43,10 +43,10 @@ async function history(old) {
   return old.at ? addDay({ ids: [], days: [] }, day(old.at), old.p) : { ids: [], days: [] };
 }
 
-/* the printings in the archive, and the ones chosen later in the check list */
+/* the printings in the archive, and the ones chosen in the check list or added on the site */
 async function wanted() {
   const s = await file('state.json', null);
-  return [...new Set([...own, ...Object.values(s?.state?.edits || {}).map(e => e?.v?.z).filter(z => /^[0-9a-f-]{36}$/.test(z))])];
+  return [...new Set([...own, ...[...Object.values(s?.state?.edits || {}).map(e => e?.v?.z), ...Object.values(s?.state?.cards || {}).map(e => e?.z)].filter(z => /^[0-9a-f-]{36}$/.test(z))])];
 }
 
 async function batch(part) {

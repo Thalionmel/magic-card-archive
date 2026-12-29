@@ -79,9 +79,9 @@ header h1{font-size:clamp(34px,6vw,52px)}
 <select id="fs" aria-label="Set"><option value="">All sets</option></select>
 <select id="fr" aria-label="Rarity"><option value="">All rarities</option><option value="M">Mythic</option><option value="R">Rare</option><option value="U">Uncommon</option><option value="C">Common</option><option value="S">Special</option><option value="B">Basic land</option></select>
 <select id="fx" aria-label="Show"><option value="">Everything</option><option value="star">Starred</option><option value="res">Reserved List</option><option value="foil">Foils</option><option value="note">With a note</option><option value="multi">In several boxes</option><option value="gone">Removed cards</option><option value="fit">Fits the open deck</option></select>
-<select id="so" aria-label="Sort"><option value="name">Sort by name</option><option value="price">Highest price</option><option value="qty">Most copies</option><option value="old">Oldest printing</option><option value="new">Newest printing</option><option value="mv">Mana value</option></select>
+<select id="so" aria-label="Sort"><option value="name">Sort by name</option><option value="price">Highest price</option><option value="qty">Most copies</option><option value="old">Oldest printing</option><option value="new">Newest printing</option><option value="mv">Mana value</option><option value="add">Last added</option></select>
 </div>
-<div id="bar"><b id="cnt" aria-live="polite"></b><button id="gv">List view</button><button id="rnd">Random card</button><button id="clr">Clear filters</button><button id="csv" hidden>Download list</button></div>
+<div id="bar"><b id="cnt" aria-live="polite"></b><button id="gv">List view</button><button id="nwc" class="go" hidden>Add new cards</button><button id="rnd">Random card</button><button id="clr">Clear filters</button><button id="csv" hidden>Download list</button></div>
 <ul id="out"></ul><button id="more" hidden>Show more</button>
 </section>
 <style>
@@ -167,8 +167,12 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 #tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:15px;line-height:1.25;white-space:nowrap}#tip b{display:block;font-size:18px}
 #ht summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}#ht table{border-collapse:collapse;width:100%;max-width:420px}#ht th,#ht td{text-align:start;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#ht :is(th,td):last-child{text-align:end}
 #mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 32px}#mv h3{margin:18px 0 6px;font-size:20px}#mv button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:start;font-weight:500}#mv small{display:block;color:var(--dim);font-size:14px}#mv em{font-style:normal;font-weight:800;text-align:end}
-#cwt{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:14px 18px;background:var(--deep);color:#f8eefa;position:sticky;top:0;z-index:3}#cwt h2{font-size:26px}#cwt button{color:#241029;background:#fff}#cwb{padding:16px 18px 22px}#cwb p{margin:0 0 10px}#cwb .dm{color:var(--dim)}
+.cwt{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:14px 18px;background:var(--deep);color:#f8eefa;position:sticky;top:0;z-index:3}.cwt h2{font-size:26px}.cwt button{color:#241029;background:#fff}.cwb{padding:16px 18px 22px}.cwb p{margin:0 0 10px}.cwb .dm{color:var(--dim)}
 .c1{display:grid;grid-template-columns:minmax(130px,46%) 1fr;gap:16px;align-items:start}.c1 h3{font:700 26px/1.05 Grenze,serif;margin:0 0 8px}.c1 dl{margin:0;display:grid;gap:7px}.c1 dt{font-size:14px;color:var(--dim)}.c1 dd{margin:0;font-weight:700;line-height:1.2}.ca{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ca .go{grid-column:1/-1;min-height:52px}
+#anr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#anr button{padding:0 8px}
+#cmv{position:relative;aspect-ratio:3/4;max-height:62vh;margin:auto;border-radius:10px;overflow:hidden;background:#000}#cmv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cg{position:absolute;top:50%;left:50%;height:90%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:4.75%/3.4%;box-shadow:0 0 0 999px #0008}#cg::before{content:"";position:absolute;left:4%;right:14%;top:3.4%;height:7%;border:2px dashed #ffd98a;border-radius:6px}
+#anf{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}#anf label,#anl{display:grid;gap:4px;font-weight:700}#anf input{width:100%;font-weight:500}#anl{margin:12px 0}#anl select{width:100%}#ann{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+.ar1{width:100%;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;font-weight:500}.ar1 small{display:block;color:var(--dim);font-size:14px}.ar1 img{width:64px;height:46px;object-fit:cover;object-position:50% 22%;border-radius:6px;display:block}.ar1 button{min-height:44px}#ana h3{margin:22px 0 6px;font-size:20px}#ano>p{margin:14px 0 8px}#anq2{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}#anq2 .st{width:140px}
 .pg{height:8px;border-radius:4px;background:var(--line);margin:0 0 16px}.pg i{display:block;height:100%;border-radius:4px;background:var(--hot)}
 .pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px 12px;margin-top:12px}.pp button{width:100%;margin-top:6px;padding:0 8px}.pp .now{border-color:var(--hot);border-width:2px}
 #vbx{display:grid;gap:2px}#vbx button{border:0;background:none;padding:6px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:start;font-weight:500}#vbx i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--hot)}#vbx button:hover strong{text-decoration:underline}
@@ -212,10 +216,17 @@ dialog::backdrop{background:#170b1bcc}
 </style>
 <dialog id="d" aria-labelledby="dn"><div id="dh"><div id="dc"></div><div><button id="dx">Close</button><h2 id="dn"></h2><p id="dt"></p><button id="ds" aria-pressed="false">Star</button><button id="pb" hidden>Use my photo</button><button id="px" hidden>Remove photo</button><input type="file" id="pf" accept="image/*" hidden></div></div>
 <div id="db"><p id="rules"></p><p id="dm"></p><div id="cps"></div></div></dialog>
-<dialog id="cw" aria-labelledby="cwh"><div id="cwt"><h2 id="cwh"></h2><button id="cwx">Close</button></div><div id="cwb"></div></dialog>
+<dialog id="an" aria-labelledby="anh"><div class="cwt"><h2 id="anh">Add new cards</h2><button id="anx">Close</button></div><div class="cwb">
+<form id="anf"><label for="anq">Card name, or set code and number<input id="anq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Opt or mh3 125" enterkeyhint="search"></label><button class="go">Search</button></form>
+<label id="anl" for="anb">Put it in<select id="anb"></select></label><div id="ann" hidden><input id="anm" maxlength="60" placeholder="Name of the new box" aria-label="Name of the new box"><button id="anc" type="button">Create box</button></div>
+<div id="anr"><button id="ans">Use the camera</button><button id="anh2">Choose a photo</button><input id="anp" type="file" accept="image/*" hidden></div>
+<div id="cam" hidden><div id="cmv"><video id="cv" playsinline muted autoplay></video><i id="cg"></i></div><div class="ca" style="margin:10px 0"><button class="go" id="cr">Read this card</button><button id="cx">Stop camera</button></div></div>
+<p id="cst" role="status" hidden></p><div id="ano" aria-live="polite"></div><div id="ana"></div></div></dialog>
+<dialog id="cw" aria-labelledby="cwh"><div id="cwt" class="cwt"><h2 id="cwh"></h2><button id="cwx">Close</button></div><div id="cwb" class="cwb"></div></dialog>
 <div id="msg" role="status" hidden popover="manual"></div>
 <script src="shim.js"></script>
 <script src="art.js"></script>
+<script src="reader.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),fmt=n=>n.toLocaleString('en-GB');
@@ -240,15 +251,29 @@ let photos={},assets=null,gal=true,P=null,sel=null,att=null,past=[],decks={},act
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;try{$('msg').hidePopover();$('msg').showPopover()}catch{}clearTimeout(tm);tm=setTimeout(()=>{$('msg').hidden=true;try{$('msg').hidePopover()}catch{}},3500)};
 const Q=e=>ed[e.i]?.q??e.q,LI=e=>ed[e.i]?.l??e.l,yr=e=>S[e.s].d.slice(0,4);
 /* prices: [normal, foil] in euro per printing. A land with unknown artwork keeps the price from its own list. */
+let adds={},BE=[],BN=[],BL0={};
+/* cards added on the site (collection "cards"): box-<number> holds a new box, everything else one entry with its card and printing */
+const nk=s=>s.toLowerCase().replace(/[’`]/g,"'").trim();
+function newSet(a,n,d){let s=Object.values(S).find(x=>x.a.toLowerCase()===a);if(!s){s=S['x'+a]={i:'x'+a,n,a,d};$('fs').insertAdjacentHTML('beforeend',`<option value="${s.i}">${esc(n)}</option>`)}return s}
+function join(){if(!BE.length)return;const was=JSON.stringify(L);L={...BL0};for(const k in adds)if(/^box-\d+$/.test(k))L[k.slice(4)]=adds[k].n;
+  const by=new Map;for(const n of BN){by.set(nk(n.n),n);const f=nk(n.n.split(' // ')[0]);if(!by.has(f))by.set(f,n)}
+  const old=new Map(E.filter(e=>e.nw).map(e=>[e.i,e])),nn=[],ne=[];
+  for(const k in adds){const a=adds[k];if(!a.z||!a.k)continue;let e=old.get(k);
+    if(!e){let n=by.get(nk(a.k.n))||by.get(nk(a.k.n.split(' // ')[0]));if(!n){n=N[a.id]||{...a.k,i:a.id};n.h=(n.n+' '+n.t+' '+n.x).toLowerCase();N[n.i]=n}
+      const s=newSet(a.a,a.s,a.d);e={i:k,nw:1,l:a.l,n:n.i,s:s.i,o:a.o,r:a.r,f:a.f,g:'',q:a.q,a:a.w,z:a.z,pp:a.p,t:a.t,h:(a.w+' '+s.n).toLowerCase()}}
+    e.q=a.q;const n=N[e.n];if(!by.has(nk(n.n)))by.set(nk(n.n),n);if(!BN.includes(n)&&!nn.includes(n))nn.push(n);ne.push(e)}
+  E=[...BE,...ne];const m={};for(const e of E)(m[e.n]??=[]).push(e);for(const k in GM)delete GM[k];for(const n of [...BN,...nn])n.sc=undefined;
+  G=[...BN,...nn].map(x=>({n:x,e:m[x.i].sort((a,b)=>S[a.s].d<S[b.s].d?-1:1)})).sort((a,b)=>a.n.n.localeCompare(b.n.n));
+  if(cur)cur=G.find(g=>g.n===cur.n)||cur;
+  if(JSON.stringify(L)!==was){const v=$('fl').value;$('fl').innerHTML='<option value="">All boxes and decks</option>'+Object.keys(L).map(l=>`<option value="${l}">${esc(L[l])}</option>`).join('');$('fl').value=v}}
 let PR={},PA=0,PS='',H=null,HB=0;
 /* a printing chosen in the check list (edits: v) replaces the scanned one; the scanned one stays in e.b */
 function lay(){for(const e of E){const v=ed[e.i]?.v;if(!v&&!e.b||v&&e.b&&e.z===v.z&&e.f===v.f)continue;const n=N[e.n];n.sc=undefined;n.bad=0;
   if(!v){Object.assign(e,e.b);delete e.b}
-  else{e.b??={z:e.z,s:e.s,o:e.o,r:e.r,a:e.a,f:e.f,g:e.g,u:e.u,p:e.p};let s=Object.values(S).find(x=>x.a.toLowerCase()===v.a);
-    if(!s){s=S['x'+v.a]={i:'x'+v.a,n:v.s,a:v.a,d:v.d};$('fs').insertAdjacentHTML('beforeend',`<option value="${s.i}">${esc(s.n)}</option>`)}
+  else{e.b??={z:e.z,s:e.s,o:e.o,r:e.r,a:e.a,f:e.f,g:e.g,u:e.u,p:e.p};const s=newSet(v.a,v.s,v.d);
     Object.assign(e,{z:v.z,s:s.i,o:v.o,r:v.r,a:v.w,f:v.f,g:'',u:0,p:0})}
   e.h=(e.a+' '+S[e.s].n).toLowerCase()}}
-const price=e=>{if(e.u)return e.p||0;const x=PR[e.z]||ed[e.i]?.v?.p;if(!x)return e.p||0;return e.f?x[1]||x[0]:x[0]||0};
+const price=e=>{if(e.u)return e.p||0;const x=PR[e.z]||ed[e.i]?.v?.p||e.pp;if(!x)return e.p||0;return e.f?x[1]||x[0]:x[0]||0};
 const worth=a=>a.reduce((s,e)=>s+Q(e)*price(e),0),about=v=>v>=100?v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}):eur(v);
 const each=n=>{const a=(grp(n.i)?.e||[]).filter(e=>Q(e)&&price(e)),q=a.reduce((s,e)=>s+Q(e),0);return q?worth(a)/q:0};
 const link=e=>`https://scryfall.com/card/${encodeURIComponent(S[e.s].a.toLowerCase())}/${encodeURIComponent(e.o)}`;
@@ -266,7 +291,7 @@ function filter(){
     const e=g.e.filter(e=>(x==='gone'?Q(e)===0:Q(e)>0)&&(!l||LI(e)==l)&&(!s||e.s==s)&&(!r||e.r===r)&&(!year||yr(e)===year)&&(x!=='foil'||e.f)&&(x!=='note'||ed[e.i]?.t)&&(inName||w.every(k=>n.h.includes(k)||e.h.includes(k))));
     if(e.length)res.push({n,e,m:Math.max(...e.map(price)),w:worth(e),q:e.reduce((a,e)=>a+Q(e),0),d:e.map(e=>S[e.s].d).sort()});
   }
-  const by={name:()=>0,price:(a,b)=>b.m-a.m,qty:(a,b)=>b.q-a.q,old:(a,b)=>a.d[0]<b.d[0]?-1:a.d[0]>b.d[0]?1:0,new:(a,b)=>a.d.at(-1)>b.d.at(-1)?-1:a.d.at(-1)<b.d.at(-1)?1:0,mv:(a,b)=>a.n.v-b.n.v};
+  const by={name:()=>0,price:(a,b)=>b.m-a.m,qty:(a,b)=>b.q-a.q,old:(a,b)=>a.d[0]<b.d[0]?-1:a.d[0]>b.d[0]?1:0,new:(a,b)=>a.d.at(-1)>b.d.at(-1)?-1:a.d.at(-1)<b.d.at(-1)?1:0,mv:(a,b)=>a.n.v-b.n.v,add:(a,b)=>Math.max(...b.e.map(e=>e.t||0))-Math.max(...a.e.map(e=>e.t||0))};
   res.sort(by[$('so').value]);
 }
 function draw(){
@@ -286,6 +311,7 @@ function draw(){
 const snap=()=>{try{window.claude?.hot?.snapshot(()=>({v:view,a:act,p:P,f:F.map(i=>$(i).value),c:[...cols],y:year}))}catch{}};
 const strip=o=>CK.map(c=>o[c]?`<i style="flex:${o[c]};background:var(--${c})"></i>`:'').join('');
 function totals(){
+  $('nwc').hidden=!window.mcaSearch;
   const Y={},B={};let tot=0;const nm=new Set,st=new Set;
   for(const e of E){const q=Q(e);if(!q)continue;const k=key(N[e.n].c),y=yr(e),l=LI(e);tot+=q;nm.add(e.n);st.add(e.s);
     (Y[y]??={t:0})[k]=(Y[y][k]||0)+q;Y[y].t+=q;(B[l]??={t:0})[k]=(B[l][k]||0)+q;B[l].t+=q}
@@ -306,7 +332,7 @@ function open(id){
   $('dc').innerHTML=card(n);$('pb').hidden=$('px').hidden=!(assets&&ready);$('pb').textContent=photos[n.i]?'Change photo':'Use my photo';if(!photos[n.i])$('px').hidden=true;
   star();
   const off=ready?'':'disabled';
-  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,price(e)?((PR[e.z]||x.v)&&!e.u?eur(price(e))+' each':eur(price(e))+' each on 27 December 2026'):PA?'No price known':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See on Scryfall</a></small></p>
+  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,price(e)?((PR[e.z]||x.v||e.nw)&&!e.u?eur(price(e))+' each':eur(price(e))+' each on 27 December 2026'):PA?'No price known':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See on Scryfall</a></small></p>
 <div class="st"><button data-d="-1" ${off} aria-label="One fewer">−</button><span>${Q(e)}</span><button data-d="1" ${off} aria-label="One more">+</button></div>
 <select data-k="k" ${off} aria-label="Condition"><option value="">Condition</option>${CO.map(c=>`<option ${x.k===c?'selected':''}>${c}</option>`).join('')}</select>
 <select data-k="l" ${off} aria-label="Box or deck" style="grid-column:1/-1">${Object.keys(L).map(l=>`<option value="${l}" ${LI(e)==l?'selected':''}>${esc(L[l])}</option>`).join('')}</select>
@@ -518,6 +544,66 @@ function histDraw(){
 $('hr').onclick=x=>{const b=x.target.closest('[data-r]');if(b){hp=+b.dataset.r;histDraw();$('hr').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
 $('mv').onclick=x=>{const b=x.target.closest('[data-n]');if(b)open(b.dataset.n)};
 addEventListener('resize',()=>{if(view===4&&H?.days.length>1&&$('hc').clientWidth!==$('hc').dataset.w)histDraw();$('hc').dataset.w=$('hc').clientWidth});
+/* ---------- add new cards ---------- */
+let anr=[],anp=null,ano1=0,anlog=[],anbox='';
+const boxes=()=>{const o=Object.keys(L).sort((a,b)=>L[a].localeCompare(L[b]));if(!L[anbox]){try{anbox=localStorage.getItem('mca-box')||''}catch{}if(!L[anbox])anbox=$('fl').value||o[0]}
+  $('anb').innerHTML=o.map(l=>`<option value="${l}">${esc(L[l])}</option>`).join('')+'<option value="new">New box or deck…</option>';$('anb').value=anbox;$('ann').hidden=true};
+const setBox=l=>{anbox=String(l);try{localStorage.setItem('mca-box',anbox)}catch{}};
+$('nwc').onclick=()=>{if(!ready)return say('Your saved cards are still loading. Try again in a moment.');boxes();$('ano').innerHTML='<p class="dm">The code and number stand at the bottom of newer cards. Names also work in German and other languages.</p>';anLog();$('ans').hidden=!navigator.mediaDevices?.getUserMedia;$('an').showModal();$('anx').focus()};
+$('anx').onclick=()=>$('an').close();$('an').onclick=x=>{if(x.target===$('an'))$('an').close()};$('an').onclose=()=>{ano1++;anlog=[];foot='';byCam=false;camOff();cst('')};
+$('anb').onchange=()=>{const v=$('anb').value;$('ann').hidden=v!=='new';if(v==='new')$('anm').focus();else setBox(v)};
+$('anc').onclick=()=>{const n=$('anm').value.trim();if(!n)return $('anm').focus();const same=Object.keys(L).find(l=>nk(L[l])===nk(n)),id=same||String(Date.now());if(!same){const k='box-'+id;adds={...adds,[k]:{n}};join();save('cards/'+k,{n});totals()}$('anm').value='';setBox(id);boxes();say(same?'That box already exists, so it is chosen now.':`Box “${n}” created.`)};
+$('anm').onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();$('anc').click()}};
+const art1=z=>`<img src="${scry(z,'art_crop')}" alt="" loading="lazy">`,ownN=n=>{const g=G.find(g=>nk(g.n.n)===nk(n));return g?own(g.n.i):0};
+$('anf').onsubmit=async x=>{x.preventDefault();const q=$('anq').value.trim();if(q.length<2)return;const t=++ano1;foot='';byCam=false;camOff();cst('');$('ano').innerHTML='<p>Searching.</p>';let r;
+  try{r=await mcaSearch(q)}catch{if(t===ano1)$('ano').innerHTML='<p>The search did not work just now. Try again in a moment.</p>';return}
+  if(t!==ano1)return;anr=r.cards;if(!anr.length){$('ano').innerHTML=`<p>No card found for “${esc(q)}”. Check the spelling, or type only a part of the name.</p>`;return}
+  $('anq').blur();if(anr.length===1)return anPick(0);anList()};
+/* camera and photos: the picture is read on this device and never sent */
+let cs=null,cbusy=false,foot='',byCam=false;
+const cst=t=>{$('cst').textContent=t;$('cst').hidden=!t};
+function camOff(){cs?.getTracks().forEach(t=>t.stop());cs=null;$('cv').srcObject=null;$('cam').hidden=true;$('anr').hidden=false}
+async function camOn(){cst('');$('ano').innerHTML='';const t=++ano1;mcaRead.warm();try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+    if(!$('an').open||t!==ano1)return s.getTracks().forEach(t=>t.stop());cs=s;$('cv').srcObject=s;$('cam').hidden=false;$('anr').hidden=true;await $('cv').play().catch(()=>{});cst('Fit the card into the frame, in good light and without glare.');$('cam').scrollIntoView({block:'nearest'})}
+  catch{cst('The camera could not be opened. Allow it for this page in your browser, or choose a photo.')}}
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+/* the part of the video that lies inside the frame */
+function grab(){const v=$('cv'),b=$('cmv').getBoundingClientRect(),f=$('cg').getBoundingClientRect(),k=Math.max(b.width/v.videoWidth,b.height/v.videoHeight),ox=(v.videoWidth*k-b.width)/2,oy=(v.videoHeight*k-b.height)/2,w=f.width/k,h=f.height/k,c=canvas(Math.round(w),Math.round(h));
+  c.getContext('2d').drawImage(v,(f.left-b.left+ox)/k,(f.top-b.top+oy)/k,w,h,0,0,c.width,c.height);return c}
+const certain=h=>h[0]&&h[0].s>.8&&h[0].s-(h[1]?.s||0)>.1;
+async function readAll(next){if(cbusy)return;cbusy=true;$('cr').disabled=true;const t=++ano1;$('ano').innerHTML='';cst('Reading the card. The first one takes a little longer.');const best=new Map;let ft='';
+  try{for(let i=0,c;c=next(i);i++){const r=await mcaRead(c);if(t!==ano1)return;if(r.hits[0]?.s>.6||!ft)ft=r.foot+' '+ft;for(const h of r.hits)if(h.s>(best.get(h.n)||0))best.set(h.n,h.s);const o=[...best].map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);if(certain(o))break;cst('Not sure yet, looking again.')}
+    const o=[...best].map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);if(!o.length){cst('The name could not be read. Hold the card closer and straight, avoid glare, or type the name above.');return}
+    const r=await mcaSearch((certain(o)?o.slice(0,1):o.slice(0,5)).map(x=>x.n));if(t!==ano1)return;foot=ft;byCam=!!cs;anr=r.cards;
+    if(!anr.length){cst('The name could not be read. Try again, or type the name above.');return}
+    cst('');if(cs){cs.getTracks().forEach(t=>t.stop());cs=null;$('cam').hidden=true;$('anr').hidden=false}
+    if(certain(o))await anPick(0);else anList()}
+  catch{if(t===ano1)cst('The card could not be read just now. Check your connection and try again.')}
+  finally{cbusy=false;$('cr').disabled=false}}
+$('ans').onclick=camOn;$('cx').onclick=()=>{ano1++;camOff();cst('')};$('cr').onclick=()=>{if($('cv').videoWidth)readAll(i=>i<3&&cs?grab():null)};
+$('anh2').onclick=()=>{mcaRead.warm();$('anp').click()};
+$('anp').onchange=async()=>{const f=$('anp').files[0];$('anp').value='';if(!f)return;let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{return cst('That picture could not be opened. Try another one.')}
+  readAll(i=>{const z=[1,.88,.76,.64][i];if(!z)return null;const h=Math.min(b.height,b.width*88/63)*z,w=h*63/88,k=Math.min(1,1400/w),c=canvas(Math.round(w*k),Math.round(h*k));c.getContext('2d').drawImage(b,(b.width-w)/2,(b.height-h)/2,w,h,0,0,c.width,c.height);return c})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cs){camOff();cst('')}});
+function anList(){$('ano').innerHTML='<p>Which card is it?</p>'+anr.map((c,i)=>{const h=ownN(c.k.n);return `<button class="ar1" data-c="${i}">${art1(c.z)}<span><strong>${esc(c.said||c.k.n)}</strong>${c.said?`<small>${esc(c.k.n)}</small>`:''}<small>${esc(c.k.t)}</small></span><small>${h?`You own ${h}`:''}</small></button>`}).join('')}
+async function anPick(i){const c=anr[i],t=++ano1;let r={cards:[c.one],more:false};if(!c.one){$('ano').innerHTML='<p>Loading all printings.</p>';try{r=await mcaPrintings(c.z)}catch{if(t===ano1)$('ano').innerHTML='<p>The printings could not be loaded. Try again in a moment.</p>';return}}
+  if(t!==ano1)return;let hit=0;if(foot){const s=new Map(r.cards.map(p=>[p,mcaRead.fit(p,foot)])),v=[...s.values()].sort((a,b)=>b-a);r={...r,cards:[...r.cards].sort((a,b)=>s.get(b)-s.get(a))};hit=v[0]>=3&&v[0]>(v[1]||0)}
+  anp={k:c.k,z:c.z,cards:r.cards,q:1};const h=ownN(c.k.n);
+  $('ano').innerHTML=`<p><strong>${esc(c.k.n)}</strong>${h?`, you own ${h}`:''}. ${r.cards.length>1?'Choose your printing to add it.':'Tap to add it.'}</p>${r.more?'<p class="dm">This card has very many printings. Only the newest are listed. For an older one, search by set code and number.</p>':''}
+${hit?'<p class="dm">The first one fits the small print on your card best. Please check it.</p>':''}
+<div id="anq2">How many?<div class="st"><button data-q="-1" aria-label="One fewer">−</button><span>1</span><button data-q="1" aria-label="One more">+</button></div>${anr.length>1?'<button data-back="1">Back to the list</button>':''}</div>
+<div class="pp">${r.cards.map((p,j)=>`<div>${card({n:c.k.n},{z:p.z,pp:1})}<span class="cap"><b>${esc(p.s)}</b>, ${p.d.slice(0,4)}, number ${esc(p.o)}${p.b==='white'?', white border':p.b==='gold'?', gold border':''}</span>${[[p.n,0,'Add'],[p.f,1,'Add foil']].filter(x=>x[0]).map(([,f,l])=>`<button data-p="${j}" data-f="${f}">${l}${p.p[f]?' '+eur(p.p[f]):''}</button>`).join('')}</div>`).join('')}</div>`}
+$('ano').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.dataset;if(v.c)return anPick(+v.c);if(v.back)return anList();
+  if(v.q){anp.q=Math.max(1,Math.min(99,anp.q+ +v.q));$('anq2').querySelector('span').textContent=anp.q;return}
+  if(v.p){const p=anp.cards[v.p],f=+v.f;if($('anb').value==='new')return say('Name the new box first, or choose another one.');
+    const l=+anbox,q=anp.q,e=E.find(e=>e.z===p.z&&+e.f===f&&LI(e)==l&&!e.u&&!e.g);let id;
+    if(e){id=e.i;change(e,'q',Q(e)+q)}
+    else{id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const d={l,q,z:p.z,a:p.a,s:p.s,d:p.d,o:p.o,r:p.r,w:p.w,f,p:p.p,k:anp.k,id:'n'+anp.z,t:Date.now()};
+      const g=Object.values(N).find(n=>nk(n.n)===nk(anp.k.n));if(g)d.id=g.i;adds={...adds,[id]:d};join();lay();save('cards/'+id,d);totals();draw()}
+    if(view===4)valDraw();anlog.unshift({id,q,n:anp.k.n,z:p.z,s:p.s,f,l,p:p.p[f],nw:!e});anLog();$('ano').innerHTML='';$('anq').value='';$('an').scrollTop=0;if(byCam)camOn();else if(!foot)$('anq').focus();say(`Added ${q>1?q+' × ':''}${anp.k.n} to ${L[l]}.`)}};
+function anLog(){const c=anlog.reduce((a,x)=>a+x.q,0),v=anlog.reduce((a,x)=>a+x.q*(x.p||0),0);$('ana').innerHTML=anlog.length?`<h3>Added just now: ${c} ${c===1?'card':'cards'}${v?', worth about '+about(v):''}</h3>`+anlog.map((x,i)=>`<div class="ar1">${art1(x.z)}<span><strong>${x.q>1?x.q+' × ':''}${esc(x.n)}</strong><small>${esc(x.s)}${x.f?', foil':''}</small><small>${esc(L[x.l])}</small></span><button data-u="${i}" aria-label="Undo adding ${esc(x.n)}">Undo</button></div>`).join(''):''}
+$('ana').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;const o=anlog.splice(b.dataset.u,1)[0],e=E.find(e=>e.i===o.id);
+  if(e){const q=Math.max(0,Q(e)-o.q);if(!q&&e.nw){const a={...adds};delete a[o.id];adds=a;join();save('cards/'+o.id,null);if(ed[o.id]){delete ed[o.id];save('edits/'+o.id,null)}totals();draw()}else change(e,'q',q);if(view===4)valDraw()}anLog();say('Undone.')};
 /* ---------- check list: confirm or correct the printing of the cards that matter most for the total ---------- */
 const PRICEY=20,FOILY=5;let ck=null,skip=new Set,pp=null;
 const todo=()=>{const a=E.filter(e=>Q(e)&&e.z&&!ed[e.i]?.y&&(price(e)>=PRICEY||e.f&&price(e)>=FOILY)),w={};for(const e of a)w[LI(e)]=(w[LI(e)]||0)+Q(e)*price(e);return a.sort((x,y)=>skip.has(x.i)-skip.has(y.i)||w[LI(y)]-w[LI(x)]||LI(x)-LI(y)||price(y)-price(x))};
@@ -648,7 +734,7 @@ async function start(st){
     const [n,s,l,e]=await Promise.all(['names','sets','lists','copies'].map(async f=>{const r=await fetch(f+'.json');if(!r.ok)throw 0;return r.json()}));
     for(const x of n){N[x.i]=x;x.h=(x.n+' '+x.t+' '+x.x).toLowerCase()}for(const x of s)S[x.i]=x;for(const x of l)L[x.i]=x.n;E=e;
     const m={};for(const x of E){x.h=(x.a+' '+S[x.s].n).toLowerCase();(m[x.n]??=[]).push(x)}
-    lay();G=n.map(x=>({n:x,e:m[x.i].sort((a,b)=>S[a.s].d<S[b.s].d?-1:1)})).sort((a,b)=>a.n.n.localeCompare(b.n.n));
+    BE=e;BN=n;BL0={...L};join();lay();
     $('fl').insertAdjacentHTML('beforeend',l.map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join(''));
     $('fs').insertAdjacentHTML('beforeend',s.sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join(''));
     if(st?.f){F.forEach((i,k)=>$(i).value=st.f[k]??'');cols=new Set(st.c);year=st.y||'';act=st.a||''}
@@ -666,10 +752,10 @@ async function start(st){
 async function store(){
   db=await window.claude?.use?.('db').catch(()=>null);if(!db)return;
   const got={};const on=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());
-    for(const p in chain)if(chain[p].busy&&p.startsWith(c+'/')){const i=p.slice(c.length+1),v={edits:ed,stars,decks,photos}[c][i];v?o[i]=v:delete o[i]}
+    for(const p in chain)if(chain[p].busy&&p.startsWith(c+'/')){const i=p.slice(c.length+1),v={edits:ed,stars,decks,photos,cards:adds}[c][i];v?o[i]=v:delete o[i]}
     f(o);if(!s.metadata?.fromCache)got[c]=1;const was=ready;ready=!!(got.edits&&got.stars&&got.decks);
     if(E.length){totals();draw();if(view===4&&!$('cw').open)valDraw();if(!$('deck').contains(document.activeElement)||!was)deckDraw();if(view===3&&!P)playDraw();if(ready&&!was&&$('d').open)open(cur.n.i)}},()=>say('Saved changes could not be loaded. You can still browse.'));
-  on('edits',o=>{ed=o;lay()});on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);
+  on('edits',o=>{ed=o;lay()});on('stars',o=>stars=o);on('decks',o=>decks=o);on('photos',o=>photos=o);on('cards',o=>{adds=o;join();lay()});
   assets=await window.claude.use('assets').catch(()=>null);if(assets&&$('d').open)open(cur.n.i);
 }
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);

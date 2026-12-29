@@ -1,7 +1,7 @@
 /* Runs the archive outside claude.ai: saves to /api/state, stores photos through /api/photo, and turns on real card images from Scryfall. */
 {
 window.MCA_SCANS=true;
-const C=['edits','stars','decks','photos'],ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const C=['edits','stars','decks','photos','cards'],ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let S=null,queue=ls.get('mca-q')||{},subs={},timer=0,busy=false,last=0;
 const blank=()=>Object.fromEntries(C.map(c=>[c,{}]));
 const put=(s,p,d)=>{const[c,i]=p.split('/');if(d==null)delete s[c][i];else s[c][i]=d};
@@ -27,6 +27,7 @@ window.mcaPrices=async cb=>{let d=null;const j=async o=>{const r=await fetch('/a
   cb(have,have?'New prices are being fetched.':'Fetching prices for the first time. This takes about a minute.');
   try{cb(await j({method:'POST'}),'')}catch{cb(have,have?'New prices could not be fetched today.':'Prices could not be fetched. Reload the page to try again.')}};
 window.mcaHistory=async()=>{const r=await fetch('/api/prices?history=1',{cache:'no-store',redirect:'manual'});if(!r.ok)throw 0;return r.json()};
+window.mcaSearch=async q=>{const r=await fetch('/api/search?'+(Array.isArray(q)?q.map(n=>'name='+encodeURIComponent(n)).join('&'):'q='+encodeURIComponent(q)),{redirect:'manual'});if(!r.ok)throw 0;return r.json()};
 window.mcaPrintings=async z=>{const r=await fetch('/api/printings?id='+z,{redirect:'manual'});if(!r.ok)throw 0;return r.json()};
 window.claude={use:async n=>({db,assets,downloads})[n]||null};
 }
