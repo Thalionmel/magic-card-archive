@@ -500,7 +500,7 @@ let sure=0;$('kd').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('kd')
 $('kc').onclick=async()=>{const d=D(),cs=cardsOf(d).sort((a,b)=>kind(a[0])-kind(b[0])),ln=([n,q])=>q+' '+n.n,com=d.f==='commander'&&N[d.k];
   const t=com?'Commander\n1 '+com.n+'\n\nDeck\n'+cs.map(([n,q])=>[n,n===com?q-1:q]).filter(x=>x[1]).map(ln).join('\n'):cs.map(ln).join('\n');
   try{await navigator.clipboard.writeText(t);say('Deck list copied.')}catch{say('The list could not be copied here.')}};
-$('kl').onclick=()=>{const d=D(),z=FM[d.f][1],cs=cardsOf(d),ls=cs.filter(([n])=>land(n)).reduce((a,x)=>a+x[1],0),goal=z===100?37:24,add=Math.min(z-sizeOf(d),goal-ls),p=pipsOf(d);
+$('kl').onclick=()=>{const d=D(),z=d.z||FM[d.f][1],cs=cardsOf(d),ls=cs.filter(([n])=>land(n)).reduce((a,x)=>a+x[1],0),goal=z===100?37:z<=40?Math.round(z*.425):24,add=Math.min(z-sizeOf(d),goal-ls),p=pipsOf(d);
   if(add<=0)return say(sizeOf(d)>=z?'The deck is already full.':`The deck already has ${ls} lands.`);
   let ks=Object.keys(p);if(!ks.length)return say('Add some coloured cards first, so the lands can match them.');
   const all=ks.reduce((a,c)=>a+p[c],0),sh=ks.map(c=>({c,x:p[c]/all*add,q:0}));sh.forEach(o=>o.q=Math.floor(o.x));let left=add-sh.reduce((a,o)=>a+o.q,0);sh.sort((a,b)=>(b.x-b.q)-(a.x-a.q)).forEach(o=>{if(left>0){o.q++;left--}});
