@@ -20,5 +20,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.
 const db={doc:p=>({set:d=>write(p,d),delete:()=>write(p,null)}),collection:c=>({onSnapshot:f=>{subs[c]=f;ready.then(()=>fire(c)).catch(()=>{})}})};
 const assets={upload:async b=>{const r=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:b});if(!r.ok)throw{code:'upstream_error'};return r.json()},delete:async id=>{await fetch('/api/photo?id='+encodeURIComponent(id),{method:'DELETE'})}};
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};
+/* prices: show the stored ones at once, and ask for new ones when they are a day old */
+window.mcaPrices=async cb=>{let d=null;const j=async o=>{const r=await fetch('/api/prices',{cache:'no-store',redirect:'manual',...o});if(!r.ok)throw 0;return r.json()};
+  try{d=await j()}catch{}
+  const have=d?.at?d:null;if(have&&Date.now()-d.at<22*3600e3)return cb(d,'');
+  cb(have,have?'New prices are being fetched.':'Fetching prices for the first time. This takes about a minute.');
+  try{cb(await j({method:'POST'}),'')}catch{cb(have,have?'New prices could not be fetched today.':'Prices could not be fetched. Reload the page to try again.')}};
 window.claude={use:async n=>({db,assets,downloads})[n]||null};
 }

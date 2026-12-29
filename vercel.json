@@ -1,11 +1,41 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/state.mjs": { "includeFiles": "seed.json" } },
-  "rewrites": [{ "source": "/_blob/:id", "destination": "/api/photo?id=:id" }],
-  "headers": [{ "source": "/(.*)", "headers": [
-    { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-    { "key": "X-Content-Type-Options", "value": "nosniff" },
-    { "key": "X-Frame-Options", "value": "DENY" },
-    { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-  ] }]
+  "functions": {
+    "api/state.mjs": {
+      "includeFiles": "seed.json"
+    },
+    "api/prices.mjs": {
+      "includeFiles": "public/copies.json",
+      "maxDuration": 240
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/_blob/:id",
+      "destination": "/api/photo?id=:id"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
 }

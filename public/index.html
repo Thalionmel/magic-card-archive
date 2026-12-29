@@ -69,7 +69,7 @@ header h1{font-size:clamp(34px,6vw,52px)}
 .none{padding:32px 0;color:var(--dim)}
 </style>
 <main class="w" style="padding-bottom:64px">
-<div id="tabs"><button id="tc" aria-pressed="true">Cards</button><button id="tb" aria-pressed="false">Boxes</button><button id="tk" aria-pressed="false">Deck builder</button><button id="tp" aria-pressed="false">Play</button></div>
+<div id="tabs"><button id="tc" aria-pressed="true">Cards</button><button id="tb" aria-pressed="false">Boxes</button><button id="tk" aria-pressed="false">Deck builder</button><button id="tp" aria-pressed="false">Play</button><button id="tv" aria-pressed="false">Value</button></div>
 <section id="cards">
 <input id="q" type="search" placeholder="Search name, type, rules text or artist" aria-label="Search cards">
 <div id="cols" role="group" aria-label="Colour"></div>
@@ -79,7 +79,7 @@ header h1{font-size:clamp(34px,6vw,52px)}
 <select id="fs" aria-label="Set"><option value="">All sets</option></select>
 <select id="fr" aria-label="Rarity"><option value="">All rarities</option><option value="M">Mythic</option><option value="R">Rare</option><option value="U">Uncommon</option><option value="C">Common</option><option value="S">Special</option><option value="B">Basic land</option></select>
 <select id="fx" aria-label="Show"><option value="">Everything</option><option value="star">Starred</option><option value="res">Reserved List</option><option value="foil">Foils</option><option value="note">With a note</option><option value="multi">In several boxes</option><option value="gone">Removed cards</option><option value="fit">Fits the open deck</option></select>
-<select id="so" aria-label="Sort"><option value="name">Sort by name</option><option value="qty">Most copies</option><option value="old">Oldest printing</option><option value="new">Newest printing</option><option value="mv">Mana value</option></select>
+<select id="so" aria-label="Sort"><option value="name">Sort by name</option><option value="price">Highest price</option><option value="qty">Most copies</option><option value="old">Oldest printing</option><option value="new">Newest printing</option><option value="mv">Mana value</option></select>
 </div>
 <div id="bar"><b id="cnt" aria-live="polite"></b><button id="gv">List view</button><button id="rnd">Random card</button><button id="clr">Clear filters</button><button id="csv" hidden>Download list</button></div>
 <ul id="out"></ul><button id="more" hidden>Show more</button>
@@ -156,6 +156,17 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 #zb{padding:16px 18px 22px}#zt{display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 18px;background:var(--deep);color:#f8eefa;position:sticky;top:0}#zt button{color:#241029;background:#fff}.zr{border-top:1px solid var(--line);padding:10px 0 10px 86px;position:relative;min-height:90px}.zr>.th{position:absolute;left:0;top:10px;width:74px}.zr div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.zr button{padding:0 11px}
 #tk1{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#tkf{display:grid;grid-template-columns:1fr 100px;gap:8px}#tkf button{grid-column:1/-1}
 </style>
+<style>
+#tabs{overflow-x:auto}#tabs button{flex:none}@media(max-width:480px){#tabs{gap:0;margin-inline:-8px}#tabs button{padding:0 9px}}
+#vsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:22px 0 8px}#vsum b{display:block;font:700 clamp(30px,7vw,46px)/1 Grenze,serif}#vsum span{color:var(--dim)}
+#value h2{font-size:28px;margin:36px 0 12px}#value .nt{color:var(--dim);max-width:70ch;margin:8px 0}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}.vg button{all:unset;cursor:pointer;display:block;border-radius:9px}.vg button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}.cap.pr{margin-top:2px;font-weight:800;font-size:17px}
+#vbx{display:grid;gap:2px}#vbx button{border:0;background:none;padding:6px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:start;font-weight:500}#vbx i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--hot)}#vbx button:hover strong{text-decoration:underline}
+</style>
+<section id="value" hidden><div id="vsum"></div><p class="nt" id="vnt"></p>
+<h2>Your most valuable cards</h2><div class="vg" id="vtop"></div><p><button id="vall">Show all, highest price first</button></p>
+<h2>Reserved List</h2><p class="nt" id="vrn"></p><div class="vg" id="vres"></div><p><button id="vrs">Show all Reserved List cards</button></p>
+<h2>Value by box</h2><div id="vbx"></div></section>
 <section id="play" hidden>
 <form id="pset"><h2>Play with your decks</h2><p>Shuffle up and try a deck. You move the cards, as on a real table, and nothing here changes your collection.</p>
 <label for="p1">Your deck<select id="p1"></select></label>
@@ -213,6 +224,11 @@ const FM={casual:['Casual, 60 cards',60,''],modern:['Modern',60,'m'],pauper:['Pa
 let photos={},assets=null,gal=true,P=null,sel=null,att=null,past=[],decks={},act='',adding=false,view=0,hand=[],pile=[],N={},S={},L={},E=[],G=[],ed={},stars={},db=null,ready=false,cols=new Set,year='',lim=60,res=[],cur=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,3500)};
 const Q=e=>ed[e.i]?.q??e.q,LI=e=>ed[e.i]?.l??e.l,yr=e=>S[e.s].d.slice(0,4);
+/* prices: [normal, foil] in euro per printing. A land with unknown artwork keeps the price from its own list. */
+let PR={},PA=0,PS='';
+const price=e=>{if(e.u)return e.p||0;const x=PR[e.z];if(!x)return e.p||0;return e.f?x[1]||x[0]:x[0]||0};
+const worth=a=>a.reduce((s,e)=>s+Q(e)*price(e),0),about=v=>v>=100?v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}):eur(v);
+const each=n=>{const a=(grp(n.i)?.e||[]).filter(e=>Q(e)&&price(e)),q=a.reduce((s,e)=>s+Q(e),0);return q?worth(a)/q:0};
 const link=e=>`https://scryfall.com/card/${encodeURIComponent(S[e.s].a.toLowerCase())}/${encodeURIComponent(e.o)}`;
 
 function filter(){
@@ -226,17 +242,17 @@ function filter(){
     if(x==='multi'&&new Set(g.e.filter(Q).map(LI)).size<2)continue;
     const inName=w.every(k=>n.h.includes(k));
     const e=g.e.filter(e=>(x==='gone'?Q(e)===0:Q(e)>0)&&(!l||LI(e)==l)&&(!s||e.s==s)&&(!r||e.r===r)&&(!year||yr(e)===year)&&(x!=='foil'||e.f)&&(x!=='note'||ed[e.i]?.t)&&(inName||w.every(k=>n.h.includes(k)||e.h.includes(k))));
-    if(e.length)res.push({n,e,q:e.reduce((a,e)=>a+Q(e),0),d:e.map(e=>S[e.s].d).sort()});
+    if(e.length)res.push({n,e,m:Math.max(...e.map(price)),w:worth(e),q:e.reduce((a,e)=>a+Q(e),0),d:e.map(e=>S[e.s].d).sort()});
   }
-  const by={name:()=>0,qty:(a,b)=>b.q-a.q,old:(a,b)=>a.d[0]<b.d[0]?-1:a.d[0]>b.d[0]?1:0,new:(a,b)=>a.d.at(-1)>b.d.at(-1)?-1:a.d.at(-1)<b.d.at(-1)?1:0,mv:(a,b)=>a.n.v-b.n.v};
+  const by={name:()=>0,price:(a,b)=>b.m-a.m,qty:(a,b)=>b.q-a.q,old:(a,b)=>a.d[0]<b.d[0]?-1:a.d[0]>b.d[0]?1:0,new:(a,b)=>a.d.at(-1)>b.d.at(-1)?-1:a.d.at(-1)<b.d.at(-1)?1:0,mv:(a,b)=>a.n.v-b.n.v};
   res.sort(by[$('so').value]);
 }
 function draw(){
   filter();
-  $('cnt').textContent=`${fmt(res.reduce((a,r)=>a+r.q,0))} cards, ${fmt(res.length)} different${year?', printed '+year:''}`;
-  $('out').innerHTML=res.slice(0,lim).map(({n,e,q})=>{const b=[...new Set(e.map(e=>L[LI(e)]))];
-    if(gal)return `<li class="g"><button data-n="${n.i}" aria-label="${esc(n.n)}, ${q} ${q===1?'copy':'copies'}">${card(n,{q,star:stars[n.i],foil:e.some(x=>x.f)})}</button>${adding&&playable(n)?plus(n.i):''}</li>`;
-    return `<li${adding&&playable(n)?' class="ad"':''}><button data-n="${n.i}">${thumb(n,76)}<span><strong>${esc(n.n)}${stars[n.i]?' ★':''}</strong><small>${esc(n.t)}</small><small>${esc(b.length>2?b.length+' boxes':b.join(', '))}</small></span><em>${q}</em></button>${adding&&playable(n)?plus(n.i):''}</li>`}).join('')||'<li class="none">No cards match. Clear a filter or try another word.</li>';
+  $('cnt').textContent=`${fmt(res.reduce((a,r)=>a+r.q,0))} cards, ${fmt(res.length)} different${year?', printed '+year:''}${PA?', worth about '+about(res.reduce((a,r)=>a+r.w,0)):''}`;
+  $('out').innerHTML=res.slice(0,lim).map(({n,e,q,w})=>{const b=[...new Set(e.map(e=>L[LI(e)]))];
+    if(gal)return `<li class="g"><button data-n="${n.i}" aria-label="${esc(n.n)}, ${q} ${q===1?'copy':'copies'}">${card(n,{q,star:stars[n.i],foil:e.some(x=>x.f)})}${w?`<span class="cap pr">${eur(w)}</span>`:''}</button>${adding&&playable(n)?plus(n.i):''}</li>`;
+    return `<li${adding&&playable(n)?' class="ad"':''}><button data-n="${n.i}">${thumb(n,76)}<span><strong>${esc(n.n)}${stars[n.i]?' ★':''}</strong><small>${esc(n.t)}</small><small>${w?eur(w)+', ':''}${esc(b.length>2?b.length+' boxes':b.join(', '))}</small></span><em>${q}</em></button>${adding&&playable(n)?plus(n.i):''}</li>`}).join('')||'<li class="none">No cards match. Clear a filter or try another word.</li>';
   $('out').classList.toggle('gal',gal);$('gv').textContent=gal?'List view':'Picture view';
   $('more').hidden=res.length<=lim;
   $('more').textContent=`Show more (${fmt(Math.max(0,res.length-lim))} left)`;
@@ -252,11 +268,12 @@ function totals(){
   for(const e of E){const q=Q(e);if(!q)continue;const k=key(N[e.n].c),y=yr(e),l=LI(e);tot+=q;nm.add(e.n);st.add(e.s);
     (Y[y]??={t:0})[k]=(Y[y][k]||0)+q;Y[y].t+=q;(B[l]??={t:0})[k]=(B[l][k]||0)+q;B[l].t+=q}
   const ys=Object.keys(Y).sort(),a=+ys[0],z=+ys.at(-1),mx=Math.max(...ys.map(y=>Y[y].t));
-  $('sum').textContent=`${fmt(tot)} cards, ${fmt(nm.size)} different, from ${st.size} sets`;
+  $('sum').textContent=`${fmt(tot)} cards, ${fmt(nm.size)} different, from ${st.size} sets${PA?', worth about '+about(worth(E)):''}`;
   $('y0').textContent=a;$('y1').textContent=z;
   $('years').innerHTML=Array.from({length:z-a+1},(_,i)=>a+i).map(y=>{const o=Y[y]||{t:0};return `<button data-y="${y}" title="${y}: ${o.t} cards" aria-label="${y}: ${o.t} cards">${CK.map(c=>o[c]?`<i style="height:${o[c]/mx*100}%;background:var(--${c})"></i>`:'').join('')}</button>`}).join('');
   const cv={};for(const e of E)if(Q(e)&&playable(N[e.n]))(cv[LI(e)]??=[]).push(N[e.n]);
-  $('box').innerHTML=Object.keys(L).sort((p,q)=>(B[q]?.t||0)-(B[p]?.t||0)).map(l=>`<div class="bx"><button data-l="${l}">${cv[l]?thumb(cover(cv[l]),104):''}<strong>${esc(L[l])}</strong><em>${fmt(B[l]?.t||0)}</em><span>${strip(B[l]||{})}</span></button>${stars['box-'+l]||B[l]?.t<=110?`<button class="tg" data-b="${l}" ${ready?'':'disabled'} aria-pressed="${!!stars['box-'+l]}">${stars['box-'+l]?'✓ Built deck, cards in use':'Mark as a built deck'}</button>`:''}</div>`).join('');
+  const BV={};for(const e of E)BV[LI(e)]=(BV[LI(e)]||0)+Q(e)*price(e);
+  $('box').innerHTML=Object.keys(L).sort((p,q)=>(B[q]?.t||0)-(B[p]?.t||0)).map(l=>`<div class="bx"><button data-l="${l}">${cv[l]?thumb(cover(cv[l]),104):''}<strong>${esc(L[l])}${PA&&BV[l]?`<small style="display:block;font-weight:500;font-size:15px;color:var(--dim)">about ${about(BV[l])}</small>`:''}</strong><em>${fmt(B[l]?.t||0)}</em><span>${strip(B[l]||{})}</span></button>${stars['box-'+l]||B[l]?.t<=110?`<button class="tg" data-b="${l}" ${ready?'':'disabled'} aria-pressed="${!!stars['box-'+l]}">${stars['box-'+l]?'✓ Built deck, cards in use':'Mark as a built deck'}</button>`:''}</div>`).join('');
 }
 function open(id){
   const n=N[id],g=G.find(g=>g.n===n);cur=g;
@@ -267,7 +284,7 @@ function open(id){
   $('dc').innerHTML=card(n);$('pb').hidden=$('px').hidden=!(assets&&ready);$('pb').textContent=photos[n.i]?'Change photo':'Use my photo';if(!photos[n.i])$('px').hidden=true;
   star();
   const off=ready?'':'disabled';
-  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,e.p!=null?'Worth '+eur(e.p)+' each on 27 December 2026':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See picture and price</a></small></p>
+  $('cps').innerHTML=g.e.map(e=>{const s=S[e.s],x=ed[e.i]||{};return `<div class="cp" data-i="${esc(e.i)}">${window.MCA_SCANS&&e.z&&g.e.length>1?`<span class="mini">${card(n,{z:e.z})}</span>`:''}<p><strong>${esc(s.n)}</strong> (${s.d.slice(0,4)}), number ${esc(e.o)}<small>${[RN[e.r],e.f?'Foil':'',e.g,e.u?'Artwork version not recorded':'Art by '+e.a,price(e)?(PR[e.z]&&!e.u?eur(price(e))+' each':eur(price(e))+' each on 27 December 2026'):PA?'No price known':''].filter(Boolean).map(esc).join(', ')}. <a href="${link(e)}" target="_blank" rel="noopener">See on Scryfall</a></small></p>
 <div class="st"><button data-d="-1" ${off} aria-label="One fewer">−</button><span>${Q(e)}</span><button data-d="1" ${off} aria-label="One more">+</button></div>
 <select data-k="k" ${off} aria-label="Condition"><option value="">Condition</option>${CO.map(c=>`<option ${x.k===c?'selected':''}>${c}</option>`).join('')}</select>
 <select data-k="l" ${off} aria-label="Box or deck" style="grid-column:1/-1">${Object.keys(L).map(l=>`<option value="${l}" ${LI(e)==l?'selected':''}>${esc(L[l])}</option>`).join('')}</select>
@@ -304,7 +321,7 @@ $('clr').onclick=()=>{reset();fresh()};
 $('rnd').onclick=()=>open(res[Math.random()*res.length|0].n.i);
 $('more').onclick=()=>{lim+=60;draw()};
 $('out').onclick=x=>{const a=x.target.closest('[data-a]');if(a){bump(a.dataset.a,1);a.outerHTML=plus(a.dataset.a);return}const b=x.target.closest('[data-n]');if(b)open(b.dataset.n)};
-function tab(b){view=b;['cards','boxes','deck','play'].forEach((i,k)=>$(i).hidden=k!==b);['tc','tb','tk','tp'].forEach((i,k)=>$(i).setAttribute('aria-pressed',k===b));$('years').hidden=$('axis').hidden=b>1;if(b)addMode(false);if(b===2)deckDraw();if(b===3)playDraw();else pick(null)}
+function tab(b){view=b;['cards','boxes','deck','play','value'].forEach((i,k)=>$(i).hidden=k!==b);['tc','tb','tk','tp','tv'].forEach((i,k)=>$(i).setAttribute('aria-pressed',k===b));$('years').hidden=$('axis').hidden=b>1;if(b)addMode(false);if(b===2)deckDraw();if(b===3)playDraw();else pick(null);if(b===4)valDraw()}
 function addMode(o){if(adding===o)return;adding=o;$('dock').hidden=!o;document.body.classList.toggle('adding',o);if(!o&&$('fx').value==='fit')$('fx').value='';draw();dock()}
 const mana=t=>esc(t).replace(/\{([^}]+)\}/g,(_,k)=>`<i class="pip" style="font-style:normal;background:var(--${/^[WUBRG]$/.test(k)?k:/[WUBRG]/.test(k)?'M':'C'})">${k}</i>`);
 /* ---------- deck builder ---------- */
@@ -351,7 +368,7 @@ function deckDraw(){
   const cv=Array.from({length:8},()=>({t:0}));let sm=0,sn=0;for(const[n,q]of cs)if(!land(n)){const b=cv[Math.min(7,Math.floor(n.v))],k=key(n.c);b[k]=(b[k]||0)+q;b.t+=q;sm+=n.v*q;sn+=q}
   const mx=Math.max(1,...cv.map(b=>b.t));$('ch').textContent=sn?`Mana curve, average ${(sm/sn).toFixed(1)}`:'Mana curve';
   $('cur').innerHTML=cv.map((b,i)=>`<div aria-label="${b.t} cards cost ${i}${i===7?' or more':''}">${b.t||''}${CK.map(c=>b[c]?`<i style="height:${b[c]/mx*105}px;background:var(--${c})"></i>`:'').join('')}<b>${i}${i===7?'+':''}</b></div>`).join('');
-  const p=pipsOf(d);$('src').innerHTML=`<p>${ls} lands, ${t-ls} other cards</p>`+[...CI].filter(c=>p[c]).map(c=>{const s=cs.filter(([n])=>land(n)&&makes(n).includes(c)).reduce((a,x)=>a+x[1],0);return `<p><span class="dot" style="background:var(--${c})"></span>${CN[c]}: ${p[c]} mana symbols, ${s} ${s===1?'land makes':'lands make'} it</p>`}).join('');
+  const p=pipsOf(d);$('src').innerHTML=`<p>${ls} lands, ${t-ls} other cards</p>`+(PA?`<p>Worth about ${about(cs.reduce((a,[n,q])=>a+q*each(n),0))}</p>`:'')+[...CI].filter(c=>p[c]).map(c=>{const s=cs.filter(([n])=>land(n)&&makes(n).includes(c)).reduce((a,x)=>a+x[1],0);return `<p><span class="dot" style="background:var(--${c})"></span>${CN[c]}: ${p[c]} mana symbols, ${s} ${s===1?'land makes':'lands make'} it</p>`}).join('');
   $('rows').innerHTML=cs.length?GN.map((g,k)=>{const a=cs.filter(([n])=>kind(n)===k).sort((a,b)=>a[0].v-b[0].v||a[0].n.localeCompare(b[0].n));return a.length?`<section class="grp"><h2>${g} (${a.reduce((s,x)=>s+x[1],0)})</h2>${a.map(([n,q])=>{const w={};G.find(g=>g.n===n).e.forEach(e=>{if(Q(e))w[L[LI(e)]]=(w[L[LI(e)]]||0)+Q(e)});const o=own(n.i),ws=Object.entries(w).sort((a,b)=>b[1]-a[1]);
     return `<div class="dr"><button class="tb" data-o="${n.i}" tabindex="-1" aria-hidden="true">${thumb(n,96)}</button><div><button class="nm" data-o="${n.i}">${esc(n.n)}</button> ${mana(n.m)}${q>o?`<small class="low">You own ${o}</small>`:!basic(n)&&q>free(n.i,act)?`<small class="low">You own ${o}, ${free(n.i,act)} free. Also in ${esc(who(n.i,act))}</small>`:''}<small>${ws.slice(0,3).map(([a,b])=>`${esc(a)} (${b})`).join(', ')}${ws.length>3?` and ${ws.length-3} more boxes`:''}</small>${d.f==='commander'&&/Legendary.*Creature/.test(front(n))?`<button class="cm" data-c="${n.i}" aria-pressed="${d.k==n.i}">${d.k==n.i?'★ Your commander':'Make commander'}</button>`:''}<span class="sp"><button data-m="${n.i}" aria-label="One fewer ${esc(n.n)}">−</button><b>${q}</b><button data-p="${n.i}" aria-label="One more ${esc(n.n)}">+</button></span></div></div>`}).join('')}</section>`:''}).join(''):'<p class="none">This deck is empty. Choose “Add cards” to pick from your collection.</p>';
   $('hand').innerHTML=hand.map(i=>`<li>${card(N[i])}</li>`).join('');$('k1').hidden=!hand.length||!pile.length;$('kh').textContent=hand.length?'New hand':'Draw seven';$('kh').disabled=t<7;if(!keep&&!$('sug').contains(document.activeElement))sugDraw();
@@ -431,6 +448,23 @@ $('rows').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.
 $('kh').onclick=()=>{const d=D();pile=cardsOf(d).flatMap(([n,q])=>Array(n.i==d.k&&d.f==='commander'?q-1:q).fill(n.i));for(let i=pile.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pile[i],pile[j]]=[pile[j],pile[i]]}hand=pile.splice(0,7);deckDraw()};
 $('k1').onclick=()=>{hand.push(pile.pop());deckDraw()};
 $('tk').onclick=()=>tab(2);
+/* ---------- value ---------- */
+const reset2=o=>{reset();for(const k in o)$(k).value=o[k];tab(0);fresh();$('tabs').scrollIntoView()};
+function valDraw(){
+  const own1=E.filter(Q),pr=own1.filter(price),tot=worth(own1),cnt=a=>a.reduce((s,e)=>s+Q(e),0),big=pr.filter(e=>price(e)>=5),no=cnt(own1)-cnt(pr);
+  if(!PA){$('vsum').innerHTML='';$('vnt').textContent=PS||'Prices are loading.';for(const i of['vtop','vres','vbx','vrn'])$(i).innerHTML='';return}
+  $('vsum').innerHTML=[[about(tot),'for the whole collection'],[fmt(cnt(big)),'cards worth €5 or more'],[about(worth(big)),'of the value is in those']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('vnt').textContent=`Market prices in euro from Cardmarket through Scryfall, updated ${new Date(PA).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. They are a guide, not an offer: condition and language are not counted, and a wrongly scanned printing gives a wrong price.${no?` No price is known for ${fmt(no)} cards.`:''}${PS?' '+PS:''}`;
+  const top=(a,k)=>[...a].sort((x,y)=>price(y)-price(x)).slice(0,k).map(e=>`<button data-n="${e.n}" aria-label="${esc(N[e.n].n)}">${card(N[e.n],{z:e.z,foil:e.f})}<span class="cap">${esc(N[e.n].n)}, ${esc(S[e.s].n)}${e.f?', foil':''}</span><span class="cap pr">${eur(price(e))}${Q(e)>1?` each, you have ${Q(e)}`:''}</span></button>`).join('');
+  const rs=own1.filter(e=>N[e.n].r);
+  $('vtop').innerHTML=top(pr,12);$('vres').innerHTML=top(rs,12);$('vrn').textContent=`${fmt(cnt(rs))} cards, worth about ${about(worth(rs))}. Wizards has promised never to print these again.`;
+  const bv={};for(const e of own1)bv[LI(e)]=(bv[LI(e)]||0)+Q(e)*price(e);const o=Object.entries(bv).sort((a,b)=>b[1]-a[1]),mx=o[0]?.[1]||1;
+  $('vbx').innerHTML=o.map(([l,v])=>`<button data-l="${l}"><strong>${esc(L[l])}</strong><span>${about(v)}</span><i style="width:${Math.max(1,v/mx*100)}%"></i></button>`).join('');
+}
+$('tv').onclick=()=>tab(4);$('vall').onclick=()=>reset2({so:'price'});$('vrs').onclick=()=>reset2({fx:'res',so:'price'});
+$('vtop').onclick=$('vres').onclick=x=>{const b=x.target.closest('[data-n]');if(b)open(b.dataset.n)};
+$('vbx').onclick=x=>{const b=x.target.closest('[data-l]');if(b)reset2({fl:b.dataset.l,so:'price'})};
+window.mcaPrices?.((d,msg)=>{PS=msg||'';if(d){PR=d.p;PA=d.at}const go=()=>{if(!E.length)return setTimeout(go,300);totals();if(view===4)valDraw();else if(!view)draw();else if(view===2)deckDraw()};go()});
 /* ---------- play table: the person moves the cards, the page keeps zones, life, turns and undo ---------- */
 $('tp').onclick=()=>tab(3);
 const ZN={hand:'Hand',lib:'Library',gy:'Graveyard',ex:'Exile',cmd:'Command zone'};
@@ -540,7 +574,7 @@ async function start(st){
   }catch(x){$('sum').textContent='The card files did not load. Reload the page to try again.';return}
   const dl=await Promise.race([window.claude?.use?.('downloads'),new Promise(r=>setTimeout(r,8000))]).catch(()=>null);
   if(dl){$('csv').hidden=false;$('csv').onclick=async()=>{const c=v=>{v=String(v??'');if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-    const rows=[['Quantity','Name','Set','Set code','Number','Rarity','Foil','Condition','Box or deck','Note','Price (EUR)'],...res.flatMap(r=>r.e.map(e=>[Q(e),r.n.n,S[e.s].n,S[e.s].a,e.o,RN[e.r],e.f?'Yes':'',ed[e.i]?.k,L[LI(e)],ed[e.i]?.t,e.p]))];
+    const rows=[['Quantity','Name','Set','Set code','Number','Rarity','Foil','Condition','Box or deck','Note','Price (EUR)'],...res.flatMap(r=>r.e.map(e=>[Q(e),r.n.n,S[e.s].n,S[e.s].a,e.o,RN[e.r],e.f?'Yes':'',ed[e.i]?.k,L[LI(e)],ed[e.i]?.t,price(e)||'']))];
     try{await dl.save({filename:'magic-cards.csv',data:'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')})}catch{say('The list was not downloaded.')}}}
 }
 async function store(){
