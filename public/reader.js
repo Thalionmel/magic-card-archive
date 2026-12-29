@@ -9,9 +9,9 @@ const loadNames=()=>names??=(async()=>{const r=await fetch('/api/names',{redirec
 const grams=s=>{const t=' '+s+' ',o=new Set;for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
 /* smallest number of changes that turns the name into some part of the line */
 const dist=(n,l)=>{let p=new Array(l.length+1).fill(0);for(let i=1;i<=n.length;i++){const c=[i];for(let j=1;j<=l.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(n[i-1]!==l[j-1]));p=c}return Math.min(...p)};
-function match(lines,all){const best=new Map;for(const raw of lines){const l=flat(raw);if(l.length<3)continue;const hit=new Map;for(const g of grams(l))for(const i of index.get(g)||[])hit.set(i,(hit.get(i)||0)+1);
+function match(lines,all,body){const best=new Map;for(const[raw,less]of[...lines.map(x=>[x,0]),...body.map(x=>[x,.12])]){const l=flat(raw);if(l.length<3)continue;const hit=new Map;for(const g of grams(l))for(const i of index.get(g)||[])hit.set(i,(hit.get(i)||0)+1);
     const c=[...hit].map(([i,h])=>[i,h/(all[i].f.length+1)]).filter(x=>x[1]>.45).sort((a,b)=>b[1]-a[1]).slice(0,250);
-    for(const[i]of c){const x=all[i],d=dist(x.f,l),cover=Math.min(1,x.f.length/l.length);const s=1-d/x.f.length-(1-cover)*.35-(x.f.length<5?.1:0);if(s>(best.get(x.n)||0))best.set(x.n,s)}}
+    for(const[i]of c){const x=all[i],d=dist(x.f,l),cover=Math.min(1,x.f.length/l.length);const s=1-d/x.f.length-(1-cover)*.35-(x.f.length<4?.3:x.f.length<5?.15:0)-less;if(s>(best.get(x.n)||0))best.set(x.n,s)}}
   return[...best].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,s])=>({n,s}))}
 /* part of the card, enlarged, grey, with the contrast stretched */
 function cut(src,x,y,w,h,W){const c=document.createElement('canvas');c.width=W;c.height=Math.round(W*(h*src.height)/(w*src.width));const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,x*src.width,y*src.height,w*src.width,h*src.height,0,0,c.width,c.height);
@@ -28,13 +28,13 @@ function local(src){const w=src.width,h=src.height,g=src.getContext('2d'),d=g.ge
 const invert=c=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.filter='invert(1)';g.drawImage(c,0,0);const a=g.getImageData(0,0,1,1).data[0],b=c.getContext('2d').getImageData(0,0,1,1).data[0];if(Math.abs(a+b-255)>8){const x=c.getContext('2d').getImageData(0,0,c.width,c.height);for(let i=0;i<x.data.length;i+=4)for(let k=0;k<3;k++)x.data[i+k]=255-x.data[i+k];g.putImageData(x,0,0)}return o};
 /* card: a canvas that holds just the card. Returns the likeliest names and what the bottom line says. */
 window.mcaRead=async card=>{const[w,all]=await Promise.all([load(),loadNames()]);const text=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});return(await w.recognize(c)).data.text.split('\n').filter(x=>x.trim())};
-  let lines=[],hits=[];const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await text(c,m));hits=match(lines,all)};
+  let lines=[],body=[],hits=[];const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await text(c,m));hits=match(lines,all,body)};
   const t=cut(card,.04,.025,.8,.085,1100);await go(t,'6');
   if(need(.85))await go(local(t),'6');
   if(need(.85))await go(local(cut(card,.05,.02,.75,.085,760)),'7');
   if(need(.8))await go(invert(t),'6');
   if(need(.8)){const u=cut(card,.02,0,.96,.17,1300);await go(u,'11');if(need(.8))await go(local(u),'11')}
-  if(need(.8))await go(cut(card,.08,.6,.84,.32,1300),'6');
+  if(need(.8)){body=await text(cut(card,.08,.6,.84,.32,1300),'6');hits=match(lines,all,body)}
   let foot='';try{const b=cut(card,.03,.9,.94,.095,1500);foot=(await text(b,'6')).join(' ')+' '+(await text(invert(b),'6')).join(' ')}catch{}
   return{hits:hits.filter(h=>h.s>.5),lines,foot}};
 window.mcaRead.warm=()=>{load().catch(()=>{});loadNames().catch(()=>{})};
