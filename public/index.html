@@ -44,6 +44,7 @@ header h1{font-size:clamp(34px,6vw,52px)}
 #years button:focus-visible{outline-color:#fff}
 #axis{display:flex;justify-content:space-between;font-size:14px;color:#d9c4df;padding:6px 0 12px}
 </style>
+<div id="upd" role="status" hidden>A new version is ready.<button>Load it</button></div>
 <header><div class="w"><h1>Magic card archive</h1><p id="sum">Opening the archive…</p>
 <div id="years" role="group" aria-label="Cards by year printed. Choose a year to filter."></div>
 <div id="axis"><span id="y0"></span><span id="ym">Year printed. Tap a bar to filter.</span><span id="y1"></span></div></div></header>
@@ -69,7 +70,7 @@ header h1{font-size:clamp(34px,6vw,52px)}
 .none{padding:32px 0;color:var(--dim)}
 </style>
 <main class="w" style="padding-bottom:64px">
-<div id="tabs"><button id="tc" aria-pressed="true">Cards</button><button id="tb" aria-pressed="false">Boxes</button><button id="tk" aria-pressed="false">Deck builder</button><button id="tp" aria-pressed="false">Play</button><button id="tv" aria-pressed="false">Value</button></div>
+<div id="tabs"><button id="tc" aria-pressed="true">Cards</button><button id="tb" aria-pressed="false">Boxes</button><button id="tk" aria-pressed="false">Decks</button><button id="tp" aria-pressed="false">Play</button><button id="td" aria-pressed="false">Draft</button><button id="tv" aria-pressed="false">Value</button></div>
 <section id="cards">
 <input id="q" type="search" placeholder="Search name, type, rules text or artist" aria-label="Search cards">
 <div id="cols" role="group" aria-label="Colour"></div>
@@ -139,7 +140,8 @@ body.adding main{padding-bottom:110px!important}body.adding #msg{bottom:84px}
 </div></section>
 <style>
 #pset{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:end;max-width:900px;margin-top:18px}#pset h2,#pset p{grid-column:1/-1;margin:0}#pset h2{font-size:30px}#pset label{display:grid;gap:4px;font-weight:700}
-#psw{display:flex;gap:6px;margin-top:18px}#psw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#dr{scroll-margin-top:8px}
+#upd{position:sticky;top:0;z-index:9;background:var(--hot);color:#fff;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 16px;font-weight:700}#upd[hidden]{display:none}#upd button{background:#fff;color:#241029;border:0}
 #dr h2{font-size:30px;margin:20px 0 6px}#dr h3{margin:22px 0 6px;font-size:20px}#dr p{max-width:65ch;margin:0 0 12px}#dr .dm{color:var(--dim)}
 .df{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:14px 0}.df{align-items:end}.df label{display:grid;gap:4px;font-weight:700}.df .ck{display:flex;gap:10px;grid-column:auto}.dm2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:760px}.dm2 button{text-align:start;padding:12px 14px;height:auto}.dm2 small{display:block;font-weight:500;color:var(--dim);font-size:15px;line-height:1.3}.dm2 [aria-pressed=true]{border:2px solid var(--hot)}
 #dbx{border-block:1px solid var(--line);margin:14px 0;max-width:900px}#dbx summary{font-weight:700;padding:11px 0;cursor:pointer;min-height:44px}#dbx>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 16px;padding-bottom:10px}
@@ -194,7 +196,6 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 <h2>Reserved List</h2><p class="nt" id="vrn"></p><div class="vg" id="vres"></div><p><button id="vrs">Show all Reserved List cards</button></p>
 <h2>Value by box</h2><div id="vbx"></div></section>
 <section id="play" hidden>
-<div id="psw" role="group" aria-label="What to play"><button id="pw1" aria-pressed="true">Play table</button><button id="pw2" aria-pressed="false">Booster draft</button></div>
 <div id="dr" hidden></div>
 <form id="pset"><h2>Play with your decks</h2><p>Shuffle up and try a deck. You move the cards, as on a real table, and nothing here changes your collection.</p>
 <label for="p1">Your deck<select id="p1"></select></label>
@@ -637,9 +638,9 @@ $('ana').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;const o=a
   if(e){const q=Math.max(0,Q(e)-o.q);if(!q&&e.nw){const a={...adds};delete a[o.id];adds=a;join();save('cards/'+o.id,null);if(ed[o.id]){delete ed[o.id];save('edits/'+o.id,null)}totals();draw()}else change(e,'q',q);if(view===4)valDraw()}anLog();say('Undone.')};
 /* ---------- booster draft: DR is the running draft. real = with real cards, phone = on this phone. Cards are entry ids. ---------- */
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let DR=LS.get('mca-draft'),dsv={},pdr=!!DR,EM=null,dset={m:'phone',pl:4,pk:3,sz:15,hu:1,cap:20,era:'',off:null,free:true,...LS.get('mca-dset')},dview='pull',dhide=false,dq='',darm=false;
+let DR=LS.get('mca-draft'),dsv={},pdr=false,EM=null,dset={m:'phone',pl:4,pk:3,sz:15,hu:1,cap:20,era:'',off:null,free:true,...LS.get('mca-dset')},dview='pull',dhide=false,dq='',darm=false;
 const ent=i=>{if(!EM||EM.size!==E.length)EM=new Map(E.map(e=>[e.i,e]));return EM.get(i)},nm=i=>N[ent(i)?.n]||{n:'Unknown card',t:'',x:'',m:'',c:'C',p:'',v:0,g:''},keepD=()=>LS.set('mca-draft',DR);
-function draftSync(o){dsv=o;const s=o.now;if(s&&DR?.id!==s.id&&(!DR||DR.m==='real')){DR={...s,got:{},sync:1};pdr=true;keepD()}else if(s&&DR?.id===s.id&&!DR.sync){DR.sync=1;keepD()}else if(!s&&DR?.m==='real'&&DR.sync){DR=null;keepD()}if(view===3&&!P&&pdr&&E.length)draftDraw()}
+function draftSync(o){dsv=o;const s=o.now;if(s&&DR?.id!==s.id&&(!DR||DR.m==='real')){DR={...s,got:{},sync:1};keepD()}else if(s&&DR?.id===s.id&&!DR.sync){DR.sync=1;keepD()}else if(!s&&DR?.m==='real'&&DR.sync){DR=null;keepD()}if(view===3&&pdr&&E.length)draftDraw()}
 const offBoxes=()=>dset.off||Object.keys(L).filter(l=>stars['box-'+l]);
 function draftPool(){const off=new Set(offBoxes().map(String)),real=dset.m==='real',fr={},o=[];for(const e of E){const n=N[e.n],q=Q(e);if(!q||off.has(String(LI(e))))continue;const y=+yr(e);if(dset.era==='old'&&y>2003||dset.era==='new'&&y<2004)continue;if(real&&dset.cap&&price(e)>dset.cap)continue;
     let k=q;if(real&&dset.free){fr[n.i]??=free(n.i);k=Math.min(q,fr[n.i]);fr[n.i]-=k}if(k>0)o.push({e:e.i,n,r:e.r,q:k})}return o}
@@ -660,13 +661,13 @@ ${real?`<label class="ck"><input type="checkbox" data-s="free" ${s.free?'checked
 function draftStart(){const s=dset,r=mcaDraft.packs(draftPool(),{count:s.pl*s.pk,size:s.sz});if(!r.packs)return say('There are too few cards for these packs. Use more boxes or smaller packs.');const id=Date.now().toString(36);darm=false;
   if(s.m==='real'){DR={id,m:'real',pl:s.pl,pk:s.pk,sz:s.sz,packs:r.packs,got:{}};dview='pull';dhide=false;dq='';const{got,...d}=DR;dsv={now:d};save('drafts/now',d)}
   else{const hu=Math.min(s.hu,s.pl);DR={id,m:'phone',pl:s.pl,pk:s.pk,sz:s.sz,hu,packs:r.packs,r:0,p:0,h:0,hide:hu>1,cur:r.packs.slice(0,s.pl),seats:Array.from({length:s.pl},(_,k)=>({n:k<hu?(hu>1?'Player '+(k+1):'You'):'Computer '+(k-hu+1),pool:[]}))}}
-  keepD();draftDraw();$('psw').scrollIntoView()}
+  keepD();draftDraw();$('dr').scrollIntoView()}
 /* people sit spread around the table, so packs also pass through the computer players */
 function draftTake(i){const d=DR,h=d.h,c=d.cur[h];d.seats[h].pool.push(c.splice(i,1)[0]);d.h++;
   if(d.h>=d.hu){for(let k=d.hu;k<d.pl;k++){const c=d.cur[k];d.seats[k].pool.push(c.splice(mcaDraft.pick(c.map(nm),d.seats[k].pool.map(nm)),1)[0])}
     d.h=0;d.p++;if(d.p>=d.sz){d.p=0;d.r++;if(d.r>=d.pk)return draftEnd();d.cur=d.packs.slice(d.r*d.pl,(d.r+1)*d.pl).map(x=>[...x])}else d.cur=d.r%2?[...d.cur.slice(1),d.cur[0]]:[d.cur.at(-1),...d.cur.slice(0,-1)]}
-  d.hide=d.hu>1;keepD();draftDraw();$('psw').scrollIntoView()}
-function draftEnd(){const d=DR;d.done=1;d.h=0;d.hide=d.hu>1;delete d.packs;delete d.cur;for(const s of d.seats){const T=dsize(d),k=mcaDraft.deck(s.pool.map(nm),{spells:Math.round(T*.575),lands:T-Math.round(T*.575)}),m=new Set(k.main);s.main=s.pool.filter((_,i)=>m.has(i));s.side=s.pool.filter((_,i)=>!m.has(i));s.land=k.basics;s.t=k.t}keepD();draftDraw();$('psw').scrollIntoView()}
+  d.hide=d.hu>1;keepD();draftDraw();$('dr').scrollIntoView()}
+function draftEnd(){const d=DR;d.done=1;d.h=0;d.hide=d.hu>1;delete d.packs;delete d.cur;for(const s of d.seats){const T=dsize(d),k=mcaDraft.deck(s.pool.map(nm),{spells:Math.round(T*.575),lands:T-Math.round(T*.575)}),m=new Set(k.main);s.main=s.pool.filter((_,i)=>m.has(i));s.side=s.pool.filter((_,i)=>!m.has(i));s.land=k.basics;s.t=k.t}keepD();draftDraw();$('dr').scrollIntoView()}
 const dcard=(i,a)=>`<button data-z="${a}" aria-label="${esc(nm(i).n)}">${card(nm(i),{z:ent(i)?.z})}</button>`,byCol=a=>[...a].sort((x,y)=>{const p=nm(x),q=nm(y),k=n=>CK.indexOf(key(n.c));return k(p)-k(q)||p.v-q.v||p.n.localeCompare(q.n)});
 const handOver=b=>{const s=DR.seats[DR.h];b.innerHTML=`<h2>Hand the phone to ${esc(s.n)}</h2><p>Nobody else should look now.</p><button class="go" data-a="show">I am ${esc(s.n)}</button>`};
 const endBtn=t=>`<button data-a="end">${darm?'Tap again to end it for good':t}</button>`;
@@ -695,8 +696,8 @@ ${back?'':`<p class="dm">Want to be surprised by the packs yourself? Ignore the 
 <div class="df"><input id="dq" type="search" placeholder="Find a card" aria-label="Find a card" value="${esc(dq)}"><label class="ck"><input type="checkbox" data-a="hide" ${dhide?'checked':''}>Hide the ticked ones</label></div>
 <div id="drl">${h||'<p class="none">Nothing left here.</p>'}</div><div class="dac">${endBtn('End this draft')}</div>`}
 const dset1=(k,v)=>{dset[k]=v;LS.set('mca-dset',dset);draftDraw()};
-$('pw1').onclick=()=>{pdr=false;psw();playDraw()};$('pw2').onclick=()=>{pdr=true;psw();playDraw()};
-const psw=()=>{$('pw1').setAttribute('aria-pressed',!pdr);$('pw2').setAttribute('aria-pressed',pdr)};psw();
+const psw=()=>{$('tp').setAttribute('aria-pressed',view===3&&!pdr);$('td').setAttribute('aria-pressed',view===3&&pdr)};
+$('td').onclick=()=>{pdr=true;tab(3)};
 $('dr').addEventListener('change',x=>{const t=x.target,v=t.dataset;if(v.bx){const o=new Set(offBoxes().map(String));t.checked?o.delete(v.bx):o.add(v.bx);return dset1('off',[...o])}
   if(v.s)return dset1(v.s,t.type==='checkbox'?t.checked:v.s==='era'?t.value:+t.value);if(v.a==='hide'){dhide=t.checked;return draftDraw()}
   if(v.t){const k=dview==='back'?DR.ret:DR.got;t.checked?k[v.t]=1:delete k[v.t];keepD();if(dhide)return draftDraw();t.closest('label').classList.toggle('ok',t.checked);const n=Object.keys(k).length,a=DR.packs.flat().length,s=$('dr').querySelector('.dst');s.querySelector('b').textContent=`${n} of ${a} ${dview==='back'?'put back':'taken out'}`;s.querySelector('i').style.width=n/a*100+'%'}});
@@ -711,6 +712,9 @@ function draftSave(){const s=DR.seats[DR.h];if(!ready)return say('Decks are stil
 function draftCard(z){const a=z[0],k=z.slice(1),i=a==='t'?DR.cur[DR.h][+k]:k,n=nm(i);if(a==='o'||a==='i'){const s=DR.seats[DR.h],f=a==='o'?s.main:s.side,t=a==='o'?s.side:s.main,j=f.indexOf(i);if(j>=0)t.push(f.splice(j,1)[0]);keepD();const y=scrollY;draftDraw();scrollTo(0,y);return}
   $('dzh').textContent=n.n;$('dzb').innerHTML=`${card(n,{z:ent(i)?.z,foil:ent(i)?.f})}${a==='t'?`<button class="go" id="dzp">Take this card</button>`:''}<p style="margin:14px 0 0;white-space:pre-line">${mana(n.x)}</p>`;if(a==='t')$('dzp').onclick=()=>{$('dz').close();draftTake(+k)};$('dz').showModal();$('dz').scrollTop=0}
 $('dzx').onclick=()=>$('dz').close();$('dz').onclick=x=>{if(x.target===$('dz'))$('dz').close()};
+/* a page left open learns about a new version; games and drafts are kept */
+{let v=null,last=0;const look=async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();try{const r=await fetch('/',{method:'HEAD',cache:'no-store',redirect:'manual'}),e=r.ok&&(r.headers.get('etag')||'').replace(/^W\//,'');if(!e)return;v??=e;$('upd').hidden=v===e}catch{}};
+if(window.mcaSearch){look();document.addEventListener('visibilitychange',look);setInterval(look,6e5)}$('upd').querySelector('button').onclick=()=>location.reload()}
 /* ---------- check list: confirm or correct the printing of the cards that matter most for the total ---------- */
 const PRICEY=20,FOILY=5;let ck=null,skip=new Set,pp=null;
 const todo=()=>{const a=E.filter(e=>Q(e)&&e.z&&!ed[e.i]?.y&&(price(e)>=PRICEY||e.f&&price(e)>=FOILY)),w={};for(const e of a)w[LI(e)]=(w[LI(e)]||0)+Q(e)*price(e);return a.sort((x,y)=>skip.has(x.i)-skip.has(y.i)||w[LI(y)]-w[LI(x)]||LI(x)-LI(y)||price(y)-price(x))};
@@ -745,7 +749,7 @@ $('vtop').onclick=$('vres').onclick=x=>{const b=x.target.closest('[data-n]');if(
 $('vbx').onclick=x=>{const b=x.target.closest('[data-l]');if(b)reset2({fl:b.dataset.l,so:'price'})};
 window.mcaPrices?.((d,msg)=>{PS=msg||'';if(d){PR=d.p;PA=d.at}const go=()=>{if(!E.length)return setTimeout(go,300);totals();if(view===4)valDraw();else if(!view)draw();else if(view===2)deckDraw()};go()});
 /* ---------- play table: the person moves the cards, the page keeps zones, life, turns and undo ---------- */
-$('tp').onclick=()=>tab(3);
+$('tp').onclick=()=>{pdr=false;tab(3)};
 const ZN={hand:'Hand',lib:'Library',gy:'Graveyard',ex:'Exile',cmd:'Command zone'};
 const inf=c=>c.k||N[c.i]||{n:'Unknown card',t:'',x:'',m:'',c:'C',p:'',v:0};
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -754,7 +758,7 @@ const listOf=v=>{const o={};if(v[0]==='r'){const s=DR?.seats?.[+v.slice(2)];retu
 let uid=1;
 function side(v,k,life){const d=listOf(v);if(!d)return null;const lib=[],cmd=[];for(const i in d.c)for(let q=0;q<d.c[i];q++){const c={u:'c'+uid++,i,o:k};if(i==d.k&&!cmd.length)cmd.push(c);else lib.push(c)}mix(lib);return{v,n:d.n,life,mu:0,hand:lib.splice(0,7),lib,bf:[],gy:[],ex:[],cmd}}
 const keepP=()=>{past.push(JSON.stringify(P));if(past.length>60)past.shift()};
-function begin(a,b,life){uid=1;const s=[side(a,0,life)];if(b)s.push(side(b,1,life));if(s.some(x=>!x))return say('That deck is gone. Choose another one.');P={t:1,a:0,life,foe:life,s};past=[];pick(null);playDraw();scrollTo(0,0)}
+function begin(a,b,life){pdr=false;uid=1;const s=[side(a,0,life)];if(b)s.push(side(b,1,life));if(s.some(x=>!x))return say('That deck is gone. Choose another one.');P={t:1,a:0,life,foe:life,s};past=[];pick(null);playDraw();scrollTo(0,0)}
 function where(u){for(let k=0;k<P.s.length;k++)for(const z of['bf','hand','gy','ex','cmd','lib']){const j=P.s[k][z].findIndex(c=>c.u===u);if(j>=0)return{k,z,j,c:P.s[k][z][j]}}return null}
 function move(u,to,o={}){const w=where(u);if(!w)return;keepP();P.s[w.k][w.z].splice(w.j,1);const c=w.c;
   if(w.z==='bf')P.s.forEach(s=>s.bf.forEach(x=>{if(x.at===u)delete x.at}));
@@ -771,7 +775,7 @@ function mat(k,near){const s=P.s[k],f=s.bf.filter(c=>!c.at||!where(c.at)),l=f.fi
   ${f.length?'':`<p class="lbl">Nothing on the table yet.${near?' Tap a card in your hand to play it.':''}</p>`}<div class="gr">${(near?o:l).map(c=>tile(c,'bf')).join('')}</div><div class="gr">${(near?l:o).map(c=>tile(c,'bf')).join('')}</div>${at.length?`<p class="lbl">Attached</p><div class="gr">${at.map(c=>tile(c,'bf')).join('')}</div>`:''}</div>`}
 function playDraw(){
   try{P?localStorage.setItem('mca-play',JSON.stringify(P)):localStorage.removeItem('mca-play')}catch{}snap();
-  $('psw').hidden=!!P;$('dr').hidden=!!P||!pdr;$('pset').hidden=!!P||pdr;$('vs').hidden=pdr&&!P;$('ptab').hidden=!P;if(pdr&&!P){draftDraw();return}
+  psw();$('dr').hidden=!pdr;$('pset').hidden=!!P||pdr;$('vs').hidden=pdr;$('ptab').hidden=!P||pdr;if(pdr){draftDraw();return}
   if(!P){pick(null);const a=$('p1').value,b=$('p2').value,cn=v=>v.reduce((x,y)=>x+y,0),bq={};for(const e of E)if(playable(N[e.n]))bq[LI(e)]=(bq[LI(e)]||0)+Q(e);
     const ds=Object.keys(decks).filter(i=>sizeOf(decks[i])>=7).sort((x,y)=>decks[y].u-decks[x].u),bl=Object.keys(L).filter(l=>bq[l]>=40&&bq[l]<=110),op=(v,n,q)=>`<option value="${esc(v)}">${esc(n)} (${q})</option>`,g=(t,x)=>x.length?`<optgroup label="${t}">${x.join('')}</optgroup>`:'';
     const h=g('Decks you made here',ds.map(i=>op('d:'+i,decks[i].n,sizeOf(decks[i]))))+g('Built decks',bl.filter(l=>stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])))+g('Deck-sized boxes',bl.filter(l=>!stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])));
@@ -811,7 +815,7 @@ $('pn').onclick=()=>{keepP();att=null;if(P.s.length>1){P.a=1-P.a;if(!P.a)P.t++}e
 $('pu').onclick=()=>{if(!past.length)return;P=JSON.parse(past.pop());att=null;pick(null);playDraw()};
 $('pm').onclick=()=>{keepP();const s=P.s[P.a];s.mu++;s.lib.push(...s.hand);mix(s.lib);s.hand=s.lib.splice(0,7);pick(null);playDraw();say(`New hand. If you keep it, put ${s.mu} ${s.mu===1?'card':'cards'} on the bottom of your library.`)};
 $('pr').onclick=()=>begin(P.s[0].v,P.s[1]?.v||'',P.life);
-$('pe').onclick=()=>{const a=P.s[0].v,b=P.s[1]?.v||'';P=null;past=[];playDraw();$('p1').value=a;$('p2').value=b;vs()};
+$('pe').onclick=()=>{const a=P.s[0].v,b=P.s[1]?.v||'';P=null;past=[];if(a[0]==='r'&&DR?.done){pdr=true;return playDraw()}playDraw();$('p1').value=a;$('p2').value=b;vs()};
 /* zone list: search the library, use the graveyard */
 let zk=0,zz='';
 function zone(k,z){zk=k;zz=z;const s=P.s[k],a=z==='lib'?[...s[z]].sort((x,y)=>inf(x).n.localeCompare(inf(y).n)):[...s[z]].reverse(),b=(t,d,u)=>`<button data-to="${d}" data-u="${u}">${t}</button>`,seen={};
@@ -830,7 +834,7 @@ function token(n,p){keepP();P.s[P.a].bf.push({u:'c'+uid++,i:0,o:P.a,w:P.t,k:{n,t
 $('po').onclick=()=>{pick(null);const o=new Set;P.s.forEach(s=>['hand','lib','bf','gy','ex','cmd'].forEach(z=>s[z].forEach(c=>{for(const m of inf(c).x.matchAll(/(\d+\/\d+) ([^.]*?) creature tokens?/g)){const w=m[2].split(' ').filter(q=>/^[A-Z]/.test(q)).join(' ');if(w)o.add(w+'|'+m[1])}})));
   $('zh').textContent='Make a token';$('zb').innerHTML=`<div id="tk1">${[...o].slice(0,14).map(t=>`<button data-tk="${esc(t)}">${esc(t.replace('|',' '))}</button>`).join('')}</div><form id="tkf"><input id="tn" placeholder="Name, such as Cat" aria-label="Token name" maxlength="30"><input id="tt" placeholder="2/2" aria-label="Power and toughness" maxlength="7"><button class="go">Make this token</button></form>`;
   $('tkf').onsubmit=e=>{e.preventDefault();token($('tn').value.trim()||'Token',$('tt').value.trim()||'1/1')};$('z').showModal()};
-$('kp').onclick=()=>{const v='d:'+act;if(sizeOf(D())<7)return say('Add at least seven cards first.');P=null;past=[];tab(3);$('p1').value=v;$('p2').value='';vs();scrollTo(0,0)};
+$('kp').onclick=()=>{const v='d:'+act;if(sizeOf(D())<7)return say('Add at least seven cards first.');P=null;past=[];pdr=false;tab(3);$('p1').value=v;$('p2').value='';vs();scrollTo(0,0)};
 $('tc').onclick=()=>tab(0);$('tb').onclick=()=>tab(1);
 $('box').onclick=x=>{const t=x.target.closest('[data-b]');if(t){const k='box-'+t.dataset.b;stars[k]?delete stars[k]:stars[k]={on:true};save('stars/'+k,stars[k]?{on:true}:null);totals();$('box').querySelector(`[data-b="${t.dataset.b}"]`).focus({preventScroll:true});return}const b=x.target.closest('[data-l]');if(!b)return;reset();$('fl').value=b.dataset.l;tab(0);fresh();$('tabs').scrollIntoView()};
 $('cols').innerHTML=CK.map(c=>`<button data-c="${c}" aria-pressed="false"><span class="dot" style="background:var(--${c})"></span>${CN[c]}</button>`).join('');
