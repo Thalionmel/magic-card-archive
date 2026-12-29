@@ -174,7 +174,7 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 #anf{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}#anf label,#anl{display:grid;gap:4px;font-weight:700}#anf input{width:100%;font-weight:500}#anl{margin:12px 0}#anl select{width:100%}#ann{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
 .ar1{width:100%;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;font-weight:500}.ar1 small{display:block;color:var(--dim);font-size:14px}.ar1 img{width:64px;height:46px;object-fit:cover;object-position:50% 22%;border-radius:6px;display:block}.ar1 button{min-height:44px}#ana h3{margin:22px 0 6px;font-size:20px}#ano>p{margin:14px 0 8px}#anq2{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}#anq2 .st{width:140px}
 .pg{height:8px;border-radius:4px;background:var(--line);margin:0 0 16px}.pg i{display:block;height:100%;border-radius:4px;background:var(--hot)}
-.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px 12px;margin-top:12px}.pp button{width:100%;margin-top:6px;padding:0 8px}.pp .now{border-color:var(--hot);border-width:2px}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px 12px;margin-top:12px}.mine{width:100%;aspect-ratio:488/680;object-fit:cover;border-radius:4.75%/3.4%;display:block}.pp.two{grid-template-columns:1fr 1fr;max-width:460px}#ano{scroll-margin-top:84px}#ano h3{margin:24px 0 0;font-size:20px}.pp button{width:100%;margin-top:6px;padding:0 8px}.pp .now{border-color:var(--hot);border-width:2px}
 #vbx{display:grid;gap:2px}#vbx button{border:0;background:none;padding:6px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:start;font-weight:500}#vbx i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--hot)}#vbx button:hover strong{text-decoration:underline}
 </style>
 <section id="value" hidden><div id="vsum"></div><p class="nt" id="vnt"></p>
@@ -220,7 +220,7 @@ dialog::backdrop{background:#170b1bcc}
 <form id="anf"><label for="anq">Card name, or set code and number<input id="anq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Opt or mh3 125" enterkeyhint="search"></label><button class="go">Search</button></form>
 <label id="anl" for="anb">Put it in<select id="anb"></select></label><div id="ann" hidden><input id="anm" maxlength="60" placeholder="Name of the new box" aria-label="Name of the new box"><button id="anc" type="button">Create box</button></div>
 <div id="anr"><button id="ans">Use the camera</button><button id="anh2">Choose a photo</button><input id="anp" type="file" accept="image/*" hidden></div>
-<div id="cam" hidden><div id="cmv"><video id="cv" playsinline muted autoplay></video><i id="cg"></i></div><div class="ca" style="margin:10px 0"><button class="go" id="cr">Read this card</button><button id="cx">Stop camera</button></div></div>
+<div id="cam" hidden><div id="cmv"><video id="cv" playsinline muted autoplay></video><i id="cg"></i></div><div class="ca" style="margin:10px 0"><button class="go" id="cr">Read it now</button><button id="cx">Stop camera</button></div></div>
 <p id="cst" role="status" hidden></p><div id="ano" aria-live="polite"></div><div id="ana"></div></div></dialog>
 <dialog id="cw" aria-labelledby="cwh"><div id="cwt" class="cwt"><h2 id="cwh"></h2><button id="cwx">Close</button></div><div id="cwb" class="cwb"></div></dialog>
 <div id="msg" role="status" hidden popover="manual"></div>
@@ -550,57 +550,75 @@ const boxes=()=>{const o=Object.keys(L).sort((a,b)=>L[a].localeCompare(L[b]));if
   $('anb').innerHTML=o.map(l=>`<option value="${l}">${esc(L[l])}</option>`).join('')+'<option value="new">New box or deck…</option>';$('anb').value=anbox;$('ann').hidden=true};
 const setBox=l=>{anbox=String(l);try{localStorage.setItem('mca-box',anbox)}catch{}};
 $('nwc').onclick=()=>{if(!ready)return say('Your saved cards are still loading. Try again in a moment.');boxes();$('ano').innerHTML='<p class="dm">The code and number stand at the bottom of newer cards. Names also work in German and other languages.</p>';anLog();$('ans').hidden=!navigator.mediaDevices?.getUserMedia;$('an').showModal();$('anx').focus()};
-$('anx').onclick=()=>$('an').close();$('an').onclick=x=>{if(x.target===$('an'))$('an').close()};$('an').onclose=()=>{ano1++;anlog=[];foot='';byCam=false;camOff();cst('')};
+$('anx').onclick=()=>$('an').close();$('an').onclick=x=>{if(x.target===$('an'))$('an').close()};$('an').onclose=()=>{ano1++;anlog=[];foot='';shot=null;byCam=false;camOff();cst('')};
 $('anb').onchange=()=>{const v=$('anb').value;$('ann').hidden=v!=='new';if(v==='new')$('anm').focus();else setBox(v)};
 $('anc').onclick=()=>{const n=$('anm').value.trim();if(!n)return $('anm').focus();const same=Object.keys(L).find(l=>nk(L[l])===nk(n)),id=same||String(Date.now());if(!same){const k='box-'+id;adds={...adds,[k]:{n}};join();save('cards/'+k,{n});totals()}$('anm').value='';setBox(id);boxes();say(same?'That box already exists, so it is chosen now.':`Box “${n}” created.`)};
 $('anm').onkeydown=x=>{if(x.key==='Enter'){x.preventDefault();$('anc').click()}};
 const art1=z=>`<img src="${scry(z,'art_crop')}" alt="" loading="lazy">`,ownN=n=>{const g=G.find(g=>nk(g.n.n)===nk(n));return g?own(g.n.i):0};
-$('anf').onsubmit=async x=>{x.preventDefault();const q=$('anq').value.trim();if(q.length<2)return;const t=++ano1;foot='';byCam=false;camOff();cst('');$('ano').innerHTML='<p>Searching.</p>';let r;
+$('anf').onsubmit=async x=>{x.preventDefault();const q=$('anq').value.trim();if(q.length<2)return;const t=++ano1;foot='';shot=null;byCam=false;camOff();cst('');$('ano').innerHTML='<p>Searching.</p>';let r;
   try{r=await mcaSearch(q)}catch{if(t===ano1)$('ano').innerHTML='<p>The search did not work just now. Try again in a moment.</p>';return}
   if(t!==ano1)return;anr=r.cards;if(!anr.length){$('ano').innerHTML=`<p>No card found for “${esc(q)}”. Check the spelling, or type only a part of the name.</p>`;return}
   $('anq').blur();if(anr.length===1)return anPick(0);anList()};
 /* camera and photos: the picture is read on this device and never sent */
-let cs=null,cbusy=false,foot='',byCam=false;
+let cs=null,cbusy=false,foot='',byCam=false,shot=null,idle=0,seen=null,prev=null,still=0,tries=0;
 const cst=t=>{$('cst').textContent=t;$('cst').hidden=!t};
-function camOff(){cs?.getTracks().forEach(t=>t.stop());cs=null;$('cv').srcObject=null;$('cam').hidden=true;$('anr').hidden=false}
-async function camOn(){cst('');$('ano').innerHTML='';const t=++ano1;mcaRead.warm();try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
-    if(!$('an').open||t!==ano1)return s.getTracks().forEach(t=>t.stop());cs=s;$('cv').srcObject=s;$('cam').hidden=false;$('anr').hidden=true;await $('cv').play().catch(()=>{});cst('Fit the card into the frame, in good light and without glare.');$('cam').scrollIntoView({block:'nearest'})}
+function camOff(){clearTimeout(idle);cs?.getTracks().forEach(t=>t.stop());cs=null;prev=seen=null;$('cv').srcObject=null;$('cam').hidden=true;$('anr').hidden=false}
+/* between two cards the camera only pauses, so the browser does not ask for it again */
+function camPause(){$('cam').hidden=true;$('anr').hidden=false;$('cv').pause();clearTimeout(idle);idle=setTimeout(camOff,120000)}
+async function camOn(){const t=++ano1;foot='';shot=null;$('ano').innerHTML='';mcaRead.warm();
+  try{if(!cs||cs.getTracks().some(t=>t.readyState==='ended')){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+      if(!$('an').open||t!==ano1)return s.getTracks().forEach(t=>t.stop());cs=s;$('cv').srcObject=s}
+    clearTimeout(idle);prev=null;still=tries=0;$('cam').hidden=false;$('anr').hidden=true;await $('cv').play().catch(()=>{});cst(seen?'Next card, please.':'Fit the card into the frame and hold still. It is read by itself.');$('cam').scrollIntoView({block:'nearest'})}
   catch{cst('The camera could not be opened. Allow it for this page in your browser, or choose a photo.')}}
+/* reads by itself once the picture in the frame holds still and differs from the last card */
+const sig=()=>{const c=canvas(24,34),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(grab(),0,0,24,34);const p=g.getImageData(0,0,24,34).data,o=[];let m=0;for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11;o.push(v);m+=v}m/=o.length;const d=Math.sqrt(o.reduce((s,v)=>s+(v-m)**2,0)/o.length)||1;return{v:o.map(v=>(v-m)/Math.max(d,8)),d}};
+const far=(a,b)=>a.v.reduce((s,v,i)=>s+Math.abs(v-b.v[i]),0)/a.v.length;
+setInterval(()=>{if(!cs||cbusy||$('cam').hidden||!$('cv').videoWidth||document.hidden)return;const s=sig(),calm=prev&&far(s,prev)<.16;prev=s;still=calm?still+1:0;if(!calm){tries=0;return}
+  if(still<2||s.d<14||seen&&far(s,seen)<.3||tries>=4)return;still=0;tries++;readAll(i=>i<1&&cs?both():null,tries<4)},350);
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 /* the part of the video that lies inside the frame */
-function grab(){const v=$('cv'),b=$('cmv').getBoundingClientRect(),f=$('cg').getBoundingClientRect(),k=Math.max(b.width/v.videoWidth,b.height/v.videoHeight),ox=(v.videoWidth*k-b.width)/2,oy=(v.videoHeight*k-b.height)/2,w=f.width/k,h=f.height/k,c=canvas(Math.round(w),Math.round(h));
-  c.getContext('2d').drawImage(v,(f.left-b.left+ox)/k,(f.top-b.top+oy)/k,w,h,0,0,c.width,c.height);return c}
+function grab(rim=0){const v=$('cv'),b=$('cmv').getBoundingClientRect(),f=$('cg').getBoundingClientRect(),k=Math.max(b.width/v.videoWidth,b.height/v.videoHeight),ox=(v.videoWidth*k-b.width)/2,oy=(v.videoHeight*k-b.height)/2,w=f.width/k,h=f.height/k,W=w*(1+2*rim),H=h*(1+2*rim),z=rim?Math.min(1,700/W):1,c=canvas(Math.round(W*z),Math.round(H*z)),g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,c.width,c.height);
+  g.drawImage(v,(f.left-b.left+ox)/k-w*rim,(f.top-b.top+oy)/k-h*rim,W,H,0,0,c.width,c.height);return c}
+const RIM=.1,both=()=>{const w=grab(RIM),c=grab();c.wide=w;return c};
 const certain=h=>h[0]&&h[0].s>.8&&h[0].s-(h[1]?.s||0)>.1;
-async function readAll(next){if(cbusy)return;cbusy=true;$('cr').disabled=true;const t=++ano1;$('ano').innerHTML='';cst('Reading the card. The first one takes a little longer.');const best=new Map;let ft='';
-  try{for(let i=0,c;c=next(i);i++){const r=await mcaRead(c);if(t!==ano1)return;if(r.hits[0]?.s>.6||!ft)ft=r.foot+' '+ft;for(const h of r.hits)if(h.s>(best.get(h.n)||0))best.set(h.n,h.s);const o=[...best].map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);if(certain(o))break;cst('Not sure yet, looking again.')}
-    const o=[...best].map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);if(!o.length){cst('The name could not be read. Hold the card closer and straight, avoid glare, or type the name above.');return}
-    const r=await mcaSearch((certain(o)?o.slice(0,1):o.slice(0,5)).map(x=>x.n));if(t!==ano1)return;foot=ft;byCam=!!cs;anr=r.cards;
-    if(!anr.length){cst('The name could not be read. Try again, or type the name above.');return}
-    cst('');if(cs){cs.getTracks().forEach(t=>t.stop());cs=null;$('cam').hidden=true;$('anr').hidden=false}
-    if(certain(o))await anPick(0);else anList()}
+async function readAll(next,quiet){if(cbusy)return;cbusy=true;$('cr').disabled=true;const t=++ano1,sg=cs&&!$('cam').hidden?sig():null;$('ano').innerHTML='';cst(quiet?'Reading. Hold still.':'Reading the card. The first one takes a little longer.');const best=new Map,plain=[];let ft='',top=0,keep=null;
+  const rank=()=>[...best].map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);
+  try{for(let i=0,c;c=next(i);i++){const r=await mcaRead(c);if(t!==ano1)return;const s=r.hits[0]?.s||0;if(s>.6||!ft)ft=r.foot+' '+ft;if(!keep||s>top){keep=c;top=s}plain.push(...r.good);for(const h of r.hits)if(h.s>(best.get(h.n)||0))best.set(h.n,h.s);if(certain(rank()))break;if(!quiet)cst('Not sure yet, looking again.')}
+    const o=rank();let cards=null,one=certain(o);
+    if(!one){/* perhaps the card is in another language */const l=[...new Set(plain)].sort((a,b)=>b.length-a.length).slice(0,2);for(const x of l){const r=await mcaSearch({said:x}).catch(()=>null);if(t!==ano1)return;if(r?.cards.length&&r.cards[0].like>Math.max(.72,o[0]?.s||0)){cards=r.cards;one=cards[0].like>.82&&cards[0].like-(cards[1]?.like||0)>.08;if(one)cards=cards.slice(0,1);break}}}
+    if(quiet&&!one){cst('Not clear yet. Move closer, avoid glare, and hold still.');return}
+    if(!cards){if(!o.length){cst('The name could not be read. Hold the card closer and straight, avoid glare, or type the name above.');return}
+      cards=(await mcaSearch((one?o.slice(0,1):o.slice(0,5)).map(x=>x.n))).cards;if(t!==ano1)return}
+    if(!cards.length){cst('The name could not be read. Try again, or type the name above.');return}
+    foot=ft;shot=keep;byCam=!!cs;anr=cards;cst('');if(cs){seen=sg;camPause()}
+    if(one)await anPick(0);else anList();$('ano').scrollIntoView({block:'start'})}
   catch{if(t===ano1)cst('The card could not be read just now. Check your connection and try again.')}
   finally{cbusy=false;$('cr').disabled=false}}
-$('ans').onclick=camOn;$('cx').onclick=()=>{ano1++;camOff();cst('')};$('cr').onclick=()=>{if($('cv').videoWidth)readAll(i=>i<3&&cs?grab():null)};
+$('ans').onclick=camOn;$('cx').onclick=()=>{ano1++;camOff();cst('')};$('cr').onclick=()=>{if($('cv').videoWidth)readAll(i=>i<3&&cs?both():null)};
 $('anh2').onclick=()=>{mcaRead.warm();$('anp').click()};
 $('anp').onchange=async()=>{const f=$('anp').files[0];$('anp').value='';if(!f)return;let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{return cst('That picture could not be opened. Try another one.')}
-  readAll(i=>{const z=[1,.88,.76,.64][i];if(!z)return null;const h=Math.min(b.height,b.width*88/63)*z,w=h*63/88,k=Math.min(1,1400/w),c=canvas(Math.round(w*k),Math.round(h*k));c.getContext('2d').drawImage(b,(b.width-w)/2,(b.height-h)/2,w,h,0,0,c.width,c.height);return c})};
+  readAll(i=>{const z=[1,.88,.76,.64][i];if(!z)return null;const h=Math.min(b.height,b.width*88/63)*z,w=h*63/88,k=Math.min(1,1400/w),cut=(f,k)=>{const c=canvas(Math.round(w*f*k),Math.round(h*f*k)),g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,c.width,c.height);g.drawImage(b,(b.width-w*f)/2,(b.height-h*f)/2,w*f,h*f,0,0,c.width,c.height);return c},c=cut(1,k);c.wide=cut(1+2*RIM,Math.min(1,600/w));return c})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cs){camOff();cst('')}});
 function anList(){$('ano').innerHTML='<p>Which card is it?</p>'+anr.map((c,i)=>{const h=ownN(c.k.n);return `<button class="ar1" data-c="${i}">${art1(c.z)}<span><strong>${esc(c.said||c.k.n)}</strong>${c.said?`<small>${esc(c.k.n)}</small>`:''}<small>${esc(c.k.t)}</small></span><small>${h?`You own ${h}`:''}</small></button>`}).join('')}
+const ptile=(p,j,big)=>`<div${big?' class="bm"':''}>${card({n:anp.k.n},{z:p.z,pp:1})}<span class="cap"><b>${esc(p.s)}</b>, ${p.d.slice(0,4)}, number ${esc(p.o)}${p.b==='white'?', white border':p.b==='gold'?', gold border':''}</span>${[[p.n,0,'Add'],[p.f,1,'Add foil']].filter(x=>x[0]).map(([,f,l])=>`<button data-p="${j}" data-f="${f}"${big&&!f?' class="go"':''}>${l}${p.p[f]?' '+eur(p.p[f]):''}</button>`).join('')}</div>`;
 async function anPick(i){const c=anr[i],t=++ano1;let r={cards:[c.one],more:false};if(!c.one){$('ano').innerHTML='<p>Loading all printings.</p>';try{r=await mcaPrintings(c.z)}catch{if(t===ano1)$('ano').innerHTML='<p>The printings could not be loaded. Try again in a moment.</p>';return}}
-  if(t!==ano1)return;let hit=0;if(foot){const s=new Map(r.cards.map(p=>[p,mcaRead.fit(p,foot)])),v=[...s.values()].sort((a,b)=>b-a);r={...r,cards:[...r.cards].sort((a,b)=>s.get(b)-s.get(a))};hit=v[0]>=3&&v[0]>(v[1]||0)}
-  anp={k:c.k,z:c.z,cards:r.cards,q:1};const h=ownN(c.k.n);
-  $('ano').innerHTML=`<p><strong>${esc(c.k.n)}</strong>${h?`, you own ${h}`:''}. ${r.cards.length>1?'Choose your printing to add it.':'Tap to add it.'}</p>${r.more?'<p class="dm">This card has very many printings. Only the newest are listed. For an older one, search by set code and number.</p>':''}
-${hit?'<p class="dm">The first one fits the small print on your card best. Please check it.</p>':''}
-<div id="anq2">How many?<div class="st"><button data-q="-1" aria-label="One fewer">−</button><span>1</span><button data-q="1" aria-label="One more">+</button></div>${anr.length>1?'<button data-back="1">Back to the list</button>':''}</div>
-<div class="pp">${r.cards.map((p,j)=>`<div>${card({n:c.k.n},{z:p.z,pp:1})}<span class="cap"><b>${esc(p.s)}</b>, ${p.d.slice(0,4)}, number ${esc(p.o)}${p.b==='white'?', white border':p.b==='gold'?', gold border':''}</span>${[[p.n,0,'Add'],[p.f,1,'Add foil']].filter(x=>x[0]).map(([,f,l])=>`<button data-p="${j}" data-f="${f}">${l}${p.p[f]?' '+eur(p.p[f]):''}</button>`).join('')}</div>`).join('')}</div>`}
-$('ano').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.dataset;if(v.c)return anPick(+v.c);if(v.back)return anList();
+  if(t!==ano1)return;let m='',a=r.cards;
+  if(shot&&a.length>1){$('ano').innerHTML='<p>Comparing your card with its printings.</p>';const s=new Map(a.map(p=>[p,Math.min(6,mcaRead.fit(p,foot))*.03]));a=[...a].sort((x,y)=>s.get(y)-s.get(x));
+    const v=await mcaRead.compare(shot.wide,a.slice(0,90).map(p=>p.z),RIM).catch(()=>[]);if(t!==ano1)return;const w=new Map(v.map(x=>[x.z,x.v]));for(const p of a)s.set(p,s.get(p)+(w.get(p.z)??(v.length?-1:0)));a.sort((x,y)=>s.get(y)-s.get(x));
+    const d=s.get(a[0])-s.get(a[1]);m=v.length&&(w.get(a[0].z)??0)>.45&&d>.045?'This one fits your card best. Please check it.':'The printing is not certain. Compare the set symbol, the border and the year before you add it.'}
+  else if(shot)m='There is only this printing.';
+  anp={k:c.k,z:c.z,cards:a,q:1};const h=ownN(c.k.n),ph=shot&&shot.toDataURL('image/jpeg',.8);
+  $('ano').innerHTML=`<p><strong>${esc(c.said||c.k.n)}</strong>${c.said?` (${esc(c.k.n)})`:''}${h?`, you own ${h}`:''}. ${shot?'':a.length>1?'Choose your printing to add it.':'Tap to add it.'}${m}</p>${r.more?'<p class="dm">This card has very many printings. Only the newest are listed. For an older one, search by set code and number.</p>':''}
+<div id="anq2">How many?<div class="st"><button data-q="-1" aria-label="One fewer">−</button><span>1</span><button data-q="1" aria-label="One more">+</button></div>${anr.length>1?'<button data-back="1">Back to the list</button>':''}${byCam?'<button data-next="1">Scan again</button>':''}</div>
+${shot?`<div class="pp two"><div><img class="mine" src="${ph}" alt="Your photo"><span class="cap">Your photo</span></div>${ptile(a[0],0,1)}</div>${a.length>1?`<h3>Other printings</h3><div class="pp">${a.slice(1).map((p,j)=>ptile(p,j+1)).join('')}</div>`:''}`:`<div class="pp">${a.map((p,j)=>ptile(p,j)).join('')}</div>`}`}
+$('ano').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.dataset;if(v.c)return anPick(+v.c);if(v.back)return anList();if(v.next){seen=null;return camOn()}
   if(v.q){anp.q=Math.max(1,Math.min(99,anp.q+ +v.q));$('anq2').querySelector('span').textContent=anp.q;return}
   if(v.p){const p=anp.cards[v.p],f=+v.f;if($('anb').value==='new')return say('Name the new box first, or choose another one.');
     const l=+anbox,q=anp.q,e=E.find(e=>e.z===p.z&&+e.f===f&&LI(e)==l&&!e.u&&!e.g);let id;
     if(e){id=e.i;change(e,'q',Q(e)+q)}
     else{id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const d={l,q,z:p.z,a:p.a,s:p.s,d:p.d,o:p.o,r:p.r,w:p.w,f,p:p.p,k:anp.k,id:'n'+anp.z,t:Date.now()};
       const g=Object.values(N).find(n=>nk(n.n)===nk(anp.k.n));if(g)d.id=g.i;adds={...adds,[id]:d};join();lay();save('cards/'+id,d);totals();draw()}
-    if(view===4)valDraw();anlog.unshift({id,q,n:anp.k.n,z:p.z,s:p.s,f,l,p:p.p[f],nw:!e});anLog();$('ano').innerHTML='';$('anq').value='';$('an').scrollTop=0;if(byCam)camOn();else if(!foot)$('anq').focus();say(`Added ${q>1?q+' × ':''}${anp.k.n} to ${L[l]}.`)}};
+    if(view===4)valDraw();anlog.unshift({id,q,n:anp.k.n,z:p.z,s:p.s,f,l,p:p.p[f],nw:!e});anLog();$('ano').innerHTML='';$('anq').value='';$('an').scrollTop=0;if(byCam)camOn();else if(!shot)$('anq').focus();shot=null;foot='';say(`Added ${q>1?q+' × ':''}${anp.k.n} to ${L[l]}.`)}};
 function anLog(){const c=anlog.reduce((a,x)=>a+x.q,0),v=anlog.reduce((a,x)=>a+x.q*(x.p||0),0);$('ana').innerHTML=anlog.length?`<h3>Added just now: ${c} ${c===1?'card':'cards'}${v?', worth about '+about(v):''}</h3>`+anlog.map((x,i)=>`<div class="ar1">${art1(x.z)}<span><strong>${x.q>1?x.q+' × ':''}${esc(x.n)}</strong><small>${esc(x.s)}${x.f?', foil':''}</small><small>${esc(L[x.l])}</small></span><button data-u="${i}" aria-label="Undo adding ${esc(x.n)}">Undo</button></div>`).join(''):''}
 $('ana').onclick=x=>{const b=x.target.closest('[data-u]');if(!b)return;const o=anlog.splice(b.dataset.u,1)[0],e=E.find(e=>e.i===o.id);
   if(e){const q=Math.max(0,Q(e)-o.q);if(!q&&e.nw){const a={...adds};delete a[o.id];adds=a;join();save('cards/'+o.id,null);if(ed[o.id]){delete ed[o.id];save('edits/'+o.id,null)}totals();draw()}else change(e,'q',q);if(view===4)valDraw()}anLog();say('Undone.')};

@@ -27,7 +27,7 @@ window.mcaPrices=async cb=>{let d=null;const j=async o=>{const r=await fetch('/a
   cb(have,have?'New prices are being fetched.':'Fetching prices for the first time. This takes about a minute.');
   try{cb(await j({method:'POST'}),'')}catch{cb(have,have?'New prices could not be fetched today.':'Prices could not be fetched. Reload the page to try again.')}};
 window.mcaHistory=async()=>{const r=await fetch('/api/prices?history=1',{cache:'no-store',redirect:'manual'});if(!r.ok)throw 0;return r.json()};
-window.mcaSearch=async q=>{const r=await fetch('/api/search?'+(Array.isArray(q)?q.map(n=>'name='+encodeURIComponent(n)).join('&'):'q='+encodeURIComponent(q)),{redirect:'manual'});if(!r.ok)throw 0;return r.json()};
+window.mcaSearch=async q=>{const r=await fetch('/api/search?'+(q.said?'said='+encodeURIComponent(q.said):Array.isArray(q)?q.map(n=>'name='+encodeURIComponent(n)).join('&'):'q='+encodeURIComponent(q)),{redirect:'manual'});if(!r.ok)throw 0;return r.json()};
 window.mcaPrintings=async z=>{const r=await fetch('/api/printings?id='+z,{redirect:'manual'});if(!r.ok)throw 0;return r.json()};
 window.claude={use:async n=>({db,assets,downloads})[n]||null};
 }

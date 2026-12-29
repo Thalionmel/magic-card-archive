@@ -11,6 +11,27 @@ export async function GET(request) {
       return json({ cards: d.data.filter(x => x.finishes).sort((a, b) => at(a) - at(b)).map(x => ({ z: x.id, k: about(x) })) }, 200, 3600);
     } catch (e) { console.error(e); return json({ error: 'search not available' }, 502); }
   }
+  const said = (new URL(request.url).searchParams.get('said') || '').slice(0, 80);
+  if (said) {
+    // a printed name in another language, read from a photo, so some letters may be wrong
+    const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+    const pairs = s => { const t = ` ${s} `, o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+    const want = pairs(flat(said)), like = n => { const g = pairs(flat(n)); let c = 0; for (const x of g) if (want.has(x)) c++; return 2 * c / (g.size + want.size); };
+    const by = new Map();
+    try {
+      for (const w of [...new Set(said.toLowerCase().match(/\p{L}{4,}/gu) || [])].sort((a, b) => b.length - a.length).slice(0, 2)) {
+        const d = await ask('/cards/search?' + new URLSearchParams({ q: `lang:any name:"${w}" game:paper`, unique: 'prints', include_multilingual: 'true' }), { data: [] });
+        for (const x of d.data) {
+          if (x.lang === 'en' || !x.oracle_id || !x.finishes) continue;
+          const n = x.printed_name || x.card_faces?.[0]?.printed_name || '', s = like(n);
+          if (s > .6 && s > (by.get(x.oracle_id)?.like || 0)) by.set(x.oracle_id, { z: x.id, k: about(x), said: n, like: s });
+        }
+        if ([...by.values()].some(x => x.like > .8)) break;
+        await wait(120);
+      }
+      return json({ cards: [...by.values()].sort((a, b) => b.like - a.like).slice(0, 5) }, 200, 3600);
+    } catch (e) { console.error(e); return json({ error: 'search not available' }, 502); }
+  }
   const q = (new URL(request.url).searchParams.get('q') || '').replace(/["\\():<>=]/g, ' ').trim().slice(0, 80), k = q.toLowerCase();
   if (k.length < 2) return json({ cards: [] });
   const find = async (s, o) => (await ask('/cards/search?' + new URLSearchParams({ q: s, order: 'edhrec', ...o }), { data: [] })).data.filter(x => x.finishes && x.layout !== 'art_series');

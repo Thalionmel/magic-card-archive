@@ -12,4 +12,4 @@ Private card collection, deck builder and play table.
 
 The Vercel project must have a connected private Blob store and Vercel Authentication switched on for all deployments.
 Card images are © Wizards of the Coast and come from Scryfall. Unofficial Fan Content.
-- `public/reader.js` reads a card from a photo on the device, with Tesseract.js (Apache 2.0) from `public/read/`
+- `public/reader.js` reads a card from a photo on the device, with Tesseract.js (Apache 2.0) from `public/read/`, and compares it with the scans to find the printing
