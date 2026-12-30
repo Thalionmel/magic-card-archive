@@ -15,4 +15,5 @@ Card images are © Wizards of the Coast and come from Scryfall. Unofficial Fan C
 - `public/reader.js` reads a card from a photo on the device, with Tesseract.js (Apache 2.0) from `public/read/`, and compares it with the scans to find the printing
 - `public/draft.js` makes balanced booster packs from the collection, and picks and builds decks for computer players
 - `public/game.js`: rules engine and computer opponent for the play table (reads card texts, attacks, blocks, casts; what it does not know is left to the person)
+- The board against the computer is the last part of the play code in `index.html` (`board`, `chip`, `duelDraw`, `fit`); the computer moves one step at a time in `tick`
 - `public/cup.js`: background worker for the deck tournament, where the computer plays all decks against each other. Raise the `'1:'` in `cupDecks` when game.js changes a lot, so old results are dropped

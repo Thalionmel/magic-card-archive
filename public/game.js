@@ -251,13 +251,13 @@ const raise=(P,k,c)=>{const s=P.s[k],q=R(c).nec;if(!spend(P,k,q.m))return false;
 /* a card worth discarding on purpose */
 const spare=(P,k,o)=>{const s=P.s[k],q=R(o).out,l=s.bf.filter(isLd).length;const m=s.hand.find(c=>R(c).mad&&knows(inf(c))&&(inf(c).v||0)>l&&pay(P,k,(q.m||'')+R(c).mad));if(m)return m;const b=s.hand.filter(c=>back(c)>=7&&inf(c).v>=l+3).sort((x,y)=>back(y)-back(x))[0];if(b&&back(b)>big(s.gy)+1&&(s.rz||0))return b;return q.ops[0]?.a==='token'&&l>5?s.hand.find(c=>isL(inf(c))):null};
 /* returns true when the person has to decide something first; call it again afterwards */
-function main(P,k){const s=P.s[k];if(run(P))return true;const l=landPick(P,k);if(l){log(P,`${s.n} plays ${nm(l)}.`);land(P,k,l);if(run(P))return true}
+function main(P,k,one){const s=P.s[k];if(run(P))return true;const l=landPick(P,k);if(l){log(P,`${s.n} plays ${nm(l)}.`);land(P,k,l);if(run(P)||one)return true}
   for(let g=0;g<25&&P.over==null;g++){const o=s.hand.map(c=>want(P,k,c)).filter(Boolean);
     /* prefer what uses the mana well */
     const av=sources(P,k).length;const b=o.map(w=>({...w,g:w.g+Math.min(inf(w.c).v||0,av)*.35})).sort((x,y)=>y.g-x.g)[0];
-    if(b){spend(P,k,inf(b.c).m,b.x);if(!P.s[1-k].ai&&answers(P,1-k,b.c).length){P.hold={u:b.c.u,x:b.x,t:b.t};return true}if(play(P,k,b))return true;continue}
-    const nc=s.bf.find(c=>{const q=R(c).nec;return q&&!(q.tap&&(c.tp||c.sk))&&s.life>q.life+4&&pay(P,k,q.m)&&big(q.op.any?P.s.flatMap(a=>a.gy):s.gy)>=(q.sac?5.5:4)});if(nc){raise(P,k,nc);if(run(P))return true;continue}
-    const ou=s.bf.find(c=>{const q=R(c).out;return q&&c.od!==P.t&&pay(P,k,q.m)&&spare(P,k,c)});if(ou){const c=spare(P,k,ou),q=R(ou).out;ou.od=P.t;spend(P,k,q.m);P.q.push(...q.ops.map(op=>({op,k,src:ou.u,n:nm(ou)})));toss(P,k,c);if(run(P))return true;continue}
+    if(b){spend(P,k,inf(b.c).m,b.x);if(!P.s[1-k].ai&&answers(P,1-k,b.c).length){P.hold={u:b.c.u,x:b.x,t:b.t};return true}P.show=b.c.i;if(play(P,k,b)||one)return true;continue}
+    const nc=s.bf.find(c=>{const q=R(c).nec;return q&&!(q.tap&&(c.tp||c.sk))&&s.life>q.life+4&&pay(P,k,q.m)&&big(q.op.any?P.s.flatMap(a=>a.gy):s.gy)>=(q.sac?5.5:4)});if(nc){raise(P,k,nc);if(run(P)||one)return true;continue}
+    const ou=s.bf.find(c=>{const q=R(c).out;return q&&c.od!==P.t&&pay(P,k,q.m)&&spare(P,k,c)});if(ou){const c=spare(P,k,ou),q=R(ou).out;ou.od=P.t;spend(P,k,q.m);P.q.push(...q.ops.map(op=>({op,k,src:ou.u,n:nm(ou)})));toss(P,k,c);if(run(P)||one)return true;continue}
     /* equip, ping */
     const eq=s.bf.find(c=>R(c).eq&&R(c).att&&!c.eqd&&pay(P,k,R(c).eq)&&s.bf.some(y=>isCr(y)&&!y.sk&&!y.tp&&y.u!==c.at));if(eq){const y=s.bf.filter(y=>isCr(y)&&!y.sk&&!y.tp&&!stat(P,y).k.has('defender')).sort((a,b)=>worth(P,b)+(stat(P,b).k.has('flying')?3:0)-worth(P,a)-(stat(P,a).k.has('flying')?3:0))[0];eq.eqd=1;if(y&&y.u!==eq.at){spend(P,k,R(eq).eq);eq.at=y.u;log(P,`${s.n} equips ${nm(y)} with ${nm(eq)}.`)}continue}
     break}
