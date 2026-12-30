@@ -14,3 +14,4 @@ The Vercel project must have a connected private Blob store and Vercel Authentic
 Card images are © Wizards of the Coast and come from Scryfall. Unofficial Fan Content.
 - `public/reader.js` reads a card from a photo on the device, with Tesseract.js (Apache 2.0) from `public/read/`, and compares it with the scans to find the printing
 - `public/draft.js` makes balanced booster packs from the collection, and picks and builds decks for computer players
+- `public/game.js`: rules engine and computer opponent for the play table (reads card texts, attacks, blocks, casts; what it does not know is left to the person)

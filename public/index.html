@@ -163,6 +163,9 @@ body.adding main{padding-bottom:110px!important}body.adding #msg{bottom:84px}
 #pd{position:fixed;inset:auto 0 0;z-index:6;background:var(--card);color:var(--ink);border-top:3px solid var(--hot);padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px #0004}
 #pd{display:grid;grid-template-columns:96px 1fr;gap:6px 14px;max-width:1240px;margin:auto}#pa{grid-column:1/-1}.ph{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}#pd p{margin:0 0 8px;white-space:pre-line;max-height:92px;overflow:auto;font-size:16px;line-height:1.3}#pd strong{font-size:19px}#pd small{display:block;color:var(--dim);font-size:14px}#pa{display:flex;flex-wrap:wrap;gap:6px}#pa button{padding:0 12px}
 body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14px}
+#ps{position:sticky;top:0;z-index:5;background:var(--card);color:var(--ink);border-bottom:3px solid var(--hot);margin-inline:calc(50% - 50vw);padding:10px calc(max(0px,50vw - 620px) + max(16px,4vw));max-height:46dvh;overflow:auto;box-shadow:0 6px 16px #0003}#ps p{margin:0 0 8px;font-size:18px;line-height:1.25}#ps p b{font-size:20px}#ps .ch{display:flex;flex-wrap:wrap;gap:6px}#ps .ch+.ch{margin-top:8px}#ps .ch button{padding:0 13px}#ps .bk{border-top:1px solid var(--line);padding:8px 0}#ps .bk span{display:block;margin-bottom:6px;font-weight:700}
+#pl0 p{margin:10px 0;font-size:16px;line-height:1.35;max-height:6.75em;overflow:auto}#ptab.ai{display:flex;flex-direction:column}#ptab.ai[hidden]{display:none}#ptab.ai>#pbar{order:9}#ptab.ai .mat{padding-block:10px}#ptab.ai .far .sd{margin-bottom:6px}#ptab.ai .near .gr{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}#ptab.ai .near .ld{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+.gc.lg .cd{box-shadow:0 0 0 4px #ffd257,0 6px 16px #000a}.gc .tg{position:absolute;left:4px;right:4px;top:4px;z-index:3;margin:0;background:#ffd257;color:#241029;border-radius:6px;padding:2px 6px;font-weight:700;font-size:13px;text-align:center}.gc .tg.d{background:#ffb3a3}#pl1{height:auto;text-align:left;background:#ffffff1c;border-color:#ffffff3a;color:#fff}
 #zb{padding:16px 18px 22px}#zt{display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 18px;background:var(--deep);color:#f8eefa;position:sticky;top:0}#zt button{color:#241029;background:#fff}.zr{border-top:1px solid var(--line);padding:10px 0 10px 86px;position:relative;min-height:90px}.zr>.th{position:absolute;left:0;top:10px;width:74px}.zr div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.zr button{padding:0 11px}
 #tk1{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#tkf{display:grid;grid-template-columns:1fr 100px;gap:8px}#tkf button{grid-column:1/-1}
 </style>
@@ -197,15 +200,18 @@ body.pick main{padding-bottom:460px!important}body.pick #msg{bottom:auto;top:14p
 <h2>Value by box</h2><div id="vbx"></div></section>
 <section id="play" hidden>
 <div id="dr" hidden></div>
-<form id="pset"><h2>Play with your decks</h2><p>Shuffle up and try a deck. You move the cards, as on a real table, and nothing here changes your collection.</p>
+<form id="pset"><h2>Play with your decks</h2><p>Play against the computer, or shuffle up and try a deck by yourself. Nothing here changes your collection.</p>
 <label for="p1">Your deck<select id="p1"></select></label>
 <label for="p2">Play against<select id="p2"></select></label>
+<label for="pw">Who plays it<select id="pw"><option value="1">The computer</option><option value="">Me, I play both sides</option></select></label>
+<p id="pwn"></p>
 <label for="pl">Starting life<select id="pl"><option>20</option><option>30</option><option>40</option></select></label>
 <button class="go">Shuffle and draw</button></form>
 <div id="vs"></div>
 <div id="ptab" hidden>
+<div id="ps" hidden></div>
 <div id="pbar"><button id="pn" class="go">Next turn</button><button id="pu">Undo</button><button id="pm">Mulligan</button><button id="po">Make a token</button><button id="pr">Restart</button><button id="pe">Change decks</button></div>
-<div id="pfar"></div><div id="pnear"></div><div id="phand"></div>
+<div id="pl0" hidden></div><div id="pfar"></div><div id="pnear"></div><div id="phand"></div>
 </div></section>
 <p class="legal">Card images come from Scryfall and are © Wizards of the Coast. This archive is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 </main>
@@ -240,6 +246,7 @@ dialog::backdrop{background:#170b1bcc}
 <script src="art.js"></script>
 <script src="reader.js"></script>
 <script src="draft.js"></script>
+<script src="game.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),fmt=n=>n.toLocaleString('en-GB');
@@ -706,7 +713,7 @@ $('dr').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.da
   if(a==='end'){if(!darm){darm=true;draftDraw();return $('dr').querySelector('[data-a=end]').focus({preventScroll:true})}darm=false;const r=d.m==='real';DR=null;keepD();if(r){dsv={};save('drafts/now',null)}return draftDraw()}
   if(a==='show'){d.hide=false}else if(a==='pull'||a==='back'){dview=a;dhide=false;dq=''}else if(a==='next'){d.h=(d.h+1)%d.hu;d.hide=true}
   else if(a[0]==='l'&&a.length===3){const s=d.seats[d.h],c=a[2];s.land[c]=Math.max(0,(s.land[c]||0)+(a[1]==='+'?1:-1))}
-  else if(a==='save')return draftSave();else if(a==='play'){keepD();return begin('r:'+d.h,$('dvs').value,20)}keepD();draftDraw()};
+  else if(a==='save')return draftSave();else if(a==='play'){keepD();const v=$('dvs').value;return begin('r:'+d.h,v,20,v&&+v.slice(2)>=(d.hu||1))}keepD();draftDraw()};
 function draftSave(){const s=DR.seats[DR.h];if(!ready)return say('Decks are still loading. Try again in a moment.');const side={};for(const i of s.side)side[nm(i).n]=(side[nm(i).n]||0)+1;
   newDeck({n:`Draft ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long'})}${DR.hu>1?', '+s.n:''}`,f:'limited',c:seatDeck(s),k:'',b:'',x:1,z:dsize(DR),o:('Drafted in '+twoN(s.t)+'. Left out: '+Object.entries(side).map(([n,q])=>(q>1?q+' ':'')+n).join(', ')+'.').slice(0,3900)});tab(2);scrollTo(0,0);say('Saved in your decks.')}
 function draftCard(z){const a=z[0],k=z.slice(1),i=a==='t'?DR.cur[DR.h][+k]:k,n=nm(i);if(a==='o'||a==='i'){const s=DR.seats[DR.h],f=a==='o'?s.main:s.side,t=a==='o'?s.side:s.main,j=f.indexOf(i);if(j>=0)t.push(f.splice(j,1)[0]);keepD();const y=scrollY;draftDraw();scrollTo(0,y);return}
@@ -758,44 +765,47 @@ const listOf=v=>{const o={};if(v[0]==='r'){const s=DR?.seats?.[+v.slice(2)];retu
 let uid=1;
 function side(v,k,life){const d=listOf(v);if(!d)return null;const lib=[],cmd=[];for(const i in d.c)for(let q=0;q<d.c[i];q++){const c={u:'c'+uid++,i,o:k};if(i==d.k&&!cmd.length)cmd.push(c);else lib.push(c)}mix(lib);return{v,n:d.n,life,mu:0,hand:lib.splice(0,7),lib,bf:[],gy:[],ex:[],cmd}}
 const keepP=()=>{past.push(JSON.stringify(P));if(past.length>60)past.shift()};
-function begin(a,b,life){pdr=false;uid=1;const s=[side(a,0,life)];if(b)s.push(side(b,1,life));if(s.some(x=>!x))return say('That deck is gone. Choose another one.');P={t:1,a:0,life,foe:life,s};past=[];pick(null);playDraw();scrollTo(0,0)}
+function begin(a,b,life,ai){if(b&&ai)return duel(a,b,life);pdr=false;uid=1;const s=[side(a,0,life)];if(b)s.push(side(b,1,life));if(s.some(x=>!x))return say('That deck is gone. Choose another one.');P={t:1,a:0,life,foe:life,s};past=[];pick(null);playDraw();scrollTo(0,0)}
 function where(u){for(let k=0;k<P.s.length;k++)for(const z of['bf','hand','gy','ex','cmd','lib']){const j=P.s[k][z].findIndex(c=>c.u===u);if(j>=0)return{k,z,j,c:P.s[k][z][j]}}return null}
 function move(u,to,o={}){const w=where(u);if(!w)return;keepP();P.s[w.k][w.z].splice(w.j,1);const c=w.c;
   if(w.z==='bf')P.s.forEach(s=>s.bf.forEach(x=>{if(x.at===u)delete x.at}));
-  if(to==='bf'){P.s[o.k??(w.z==='bf'?w.k:P.a)].bf.push(o.k!=null&&w.z==='bf'?c:{u:c.u,i:c.i,o:c.o,k:c.k,w:P.t});if(w.z==='bf')delete c.at}
+  if(to==='bf'){P.s[o.k??(w.z==='bf'?w.k:P.a)].bf.push(o.k!=null&&w.z==='bf'?c:{u:c.u,i:c.i,o:c.o,k:c.k,w:P.t,...(P.ai?{sk:1}:{})});if(w.z==='bf')delete c.at}
   else if(!c.k){const n={u:c.u,i:c.i,o:c.o},z=P.s[c.o][to];o.top?z.unshift(n):z.push(n)}
   pick(null);playDraw()}
 const bonus=c=>{let p=c.ct||0,t=c.ct||0;P.s.forEach(s=>s.bf.forEach(x=>{if(x.at===c.u){const m=inf(x).x.match(/(?:Equipped|Enchanted) creature gets ([+-]\d+)\/([+-]\d+)/);if(m){p+=+m[1];t+=+m[2]}}}));return[p,t]};
-const pt=c=>{const n=inf(c),m=/Creature|Vehicle/.test(n.t)&&/^(-?\d+)\/(-?\d+)$/.exec(n.p||'');const[p,t]=bonus(c);if(m)return`${+m[1]+p}/${+m[2]+t}`;return /Creature/.test(n.t)?(n.p||'')+(p||t?` ${p>=0?'+':''}${p}/${t>=0?'+':''}${t}`:''):c.ct?String(c.ct):/Planeswalker/.test(n.t)?n.p.replace('Loyalty ',''):''};
+const pt=c=>{if(P?.ai&&/Creature/.test(front(inf(c)))&&where(c.u)?.z==='bf'){const q=RG.stat(P,c);return`${q.p}/${q.t}`}const n=inf(c),m=/Creature|Vehicle/.test(n.t)&&/^(-?\d+)\/(-?\d+)$/.exec(n.p||'');const[p,t]=bonus(c);if(m)return`${+m[1]+p}/${+m[2]+t}`;return /Creature/.test(n.t)?(n.p||'')+(p||t?` ${p>=0?'+':''}${p}/${t>=0?'+':''}${t}`:''):c.ct?String(c.ct):/Planeswalker/.test(n.t)?n.p.replace('Loyalty ',''):''};
 const isC=c=>/Creature/.test(front(inf(c)));
-const tile=(c,z)=>{const n=inf(c),a=P.s.flatMap(s=>s.bf).filter(x=>x.at===c.u);return `<button class="gc${c.tp?' tp':''}${sel===c.u?' on':''}" data-u="${c.u}" aria-label="${esc(n.n)}${c.tp?', tapped':''}">${card(n,{pt:z==='bf'?pt(c):undefined,cost:z==='hand'})}${a.length?`<small>+ ${a.map(x=>esc(inf(x).n)).join(', ')}</small>`:''}</button>`};
+const tile=(c,z)=>{const n=inf(c),a=P.s.flatMap(s=>s.bf).filter(x=>x.at===c.u);return `<button class="gc${c.tp?' tp':''}${sel===c.u?' on':''}${P.ai&&lit(c)?' lg':''}" data-u="${c.u}" aria-label="${esc(n.n)}${c.tp?', tapped':''}">${card(n,{pt:z==='bf'?pt(c):undefined,cost:z==='hand'})}${P.ai&&z==='bf'?flag(c):''}${a.length?`<small>+ ${a.map(x=>esc(inf(x).n)).join(', ')}</small>`:''}</button>`};
 function mat(k,near){const s=P.s[k],f=s.bf.filter(c=>!c.at||!where(c.at)),l=f.filter(c=>land(inf(c))&&!isC(c)),o=f.filter(c=>!l.includes(c));o.sort((a,b)=>isC(b)-isC(a));const un=l.filter(c=>!c.tp).length,at=s.bf.filter(c=>!f.includes(c));
-  return `<div class="mat ${near?'near':'far'}"><div class="sd"><h2>${esc(s.n)}<small>${near?`Turn ${P.t}. `:''}${s.hand.length} in hand${l.length?`, ${un} of ${l.length} lands untapped`:''}</small></h2><div class="lf"><button data-lf="${k},-1" aria-label="Lose 1 life">−</button><b aria-label="${s.life} life">${s.life}</b><button data-lf="${k},1" aria-label="Gain 1 life">+</button></div></div>
-  <div class="zs">${near?`<button data-dr="${k}">Draw</button>`:''}<button data-z="${k},lib">Library ${s.lib.length}</button><button data-z="${k},gy">Graveyard ${s.gy.length}</button><button data-z="${k},ex">Exile ${s.ex.length}</button>${s.cmd.length?`<button data-z="${k},cmd">Commander</button>`:''}</div>
-  ${f.length?'':`<p class="lbl">Nothing on the table yet.${near?' Tap a card in your hand to play it.':''}</p>`}<div class="gr">${(near?o:l).map(c=>tile(c,'bf')).join('')}</div><div class="gr">${(near?l:o).map(c=>tile(c,'bf')).join('')}</div>${at.length?`<p class="lbl">Attached</p><div class="gr">${at.map(c=>tile(c,'bf')).join('')}</div>`:''}</div>`}
+  return `<div class="mat ${near?'near':'far'}"><div class="sd"><h2>${esc(s.n)}<small>${s.dn?esc(s.dn)+'. ':''}${near&&!P.ai?`Turn ${P.t}. `:''}${s.hand.length} in hand${l.length?`, ${un} of ${l.length} lands untapped`:''}</small></h2><div class="lf"><button data-lf="${k},-1" aria-label="Lose 1 life">−</button><b aria-label="${s.life} life">${s.life}</b><button data-lf="${k},1" aria-label="Gain 1 life">+</button></div></div>
+  <div class="zs">${near?`<button data-dr="${k}">Draw</button>`:''}${P.ai&&!near?'':`<button data-z="${k},lib">Library ${s.lib.length}</button>`}<button data-z="${k},gy">Graveyard ${s.gy.length}</button>${P.ai&&!s.ex.length?'':`<button data-z="${k},ex">Exile ${s.ex.length}</button>`}${s.cmd.length?`<button data-z="${k},cmd">Commander</button>`:''}${P.ai&&!near&&l.length?landBtn(l):''}</div>
+  ${f.length?'':`<p class="lbl">Nothing on the table yet.${near?' Tap a card in your hand to play it.':''}</p>`}${P.ai&&!near&&l.length?farLands(l):`<div class="gr">${(near?o:l).map(c=>tile(c,'bf')).join('')}</div>`}<div class="gr${near?' ld':''}">${(near?l:o).map(c=>tile(c,'bf')).join('')}</div>${at.length?`<p class="lbl">Attached</p><div class="gr">${at.map(c=>tile(c,'bf')).join('')}</div>`:''}</div>`}
 function playDraw(){
+  if(P?.ai)RG.check(P);
   try{P?localStorage.setItem('mca-play',JSON.stringify(P)):localStorage.removeItem('mca-play')}catch{}snap();
   psw();$('dr').hidden=!pdr;$('pset').hidden=!!P||pdr;$('vs').hidden=pdr;$('ptab').hidden=!P||pdr;if(pdr){draftDraw();return}
   if(!P){pick(null);const a=$('p1').value,b=$('p2').value,cn=v=>v.reduce((x,y)=>x+y,0),bq={};for(const e of E)if(playable(N[e.n]))bq[LI(e)]=(bq[LI(e)]||0)+Q(e);
     const ds=Object.keys(decks).filter(i=>sizeOf(decks[i])>=7).sort((x,y)=>decks[y].u-decks[x].u),bl=Object.keys(L).filter(l=>bq[l]>=40&&bq[l]<=110),op=(v,n,q)=>`<option value="${esc(v)}">${esc(n)} (${q})</option>`,g=(t,x)=>x.length?`<optgroup label="${t}">${x.join('')}</optgroup>`:'';
     const h=g('Decks you made here',ds.map(i=>op('d:'+i,decks[i].n,sizeOf(decks[i]))))+g('Built decks',bl.filter(l=>stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])))+g('Deck-sized boxes',bl.filter(l=>!stars['box-'+l]).map(l=>op('b:'+l,L[l],bq[l])));
-    $('p1').innerHTML=h;$('p2').innerHTML='<option value="">Nobody, just practise</option>'+h;if(a&&[...$('p1').options].some(x=>x.value===a))$('p1').value=a;if([...$('p2').options].some(x=>x.value===b))$('p2').value=b;vs();return}
+    $('p1').innerHTML=h;$('p2').innerHTML='<option value="">Nobody, just practise</option>'+h;if(a&&[...$('p1').options].some(x=>x.value===a))$('p1').value=a;else if($('p2').options.length>2)$('p2').value=$('p2').options[2].value;if(a&&[...$('p2').options].some(x=>x.value===b))$('p2').value=b;vs();return}
   $('vs').innerHTML='';
   for(const s of P.s)for(const z of['hand','lib','bf','gy','ex','cmd'])for(const c of s[z])uid=Math.max(uid,+c.u.slice(1)+1);
   const k=P.a,s=P.s[k],two=P.s.length>1;
+  $('ps').hidden=$('pl0').hidden=!P.ai;$('pn').hidden=!!P.ai;$('ptab').classList.toggle('ai',!!P.ai);if(P.ai)duelDraw();
   $('pn').textContent=two?`End turn, play ${P.s[1-k].n}`:'Next turn';$('pu').disabled=!past.length;$('pm').hidden=!(P.t===1&&!s.bf.length&&!s.gy.length&&s.mu<6);
   $('pfar').innerHTML=two?mat(1-k,false):`<div class="mat far"><div class="sd" style="margin:0"><h2>Opponent<small>Practice target</small></h2><div class="lf"><button data-lf="f,-1" aria-label="Opponent loses 1 life">−</button><b>${P.foe}</b><button data-lf="f,1" aria-label="Opponent gains 1 life">+</button></div></div></div>`;
   $('pnear').innerHTML=mat(k,true);
-  $('phand').innerHTML=`<h3>${two?esc(s.n)+': hand':'Your hand'} (${s.hand.length})</h3><div class="gr">${s.hand.map(c=>tile(c,'hand')).join('')}</div>`;
+  $('phand').innerHTML=`<h3>${two&&!P.ai?esc(s.n)+': hand':'Your hand'} (${s.hand.length})</h3><div class="gr">${s.hand.map(c=>tile(c,'hand')).join('')}</div>`;
 }
-function vs(){const f=v=>{const d=v&&listOf(v),a=d?Object.keys(d.c).map(i=>N[i]):[];return a.length?card(N[d.k]||cover(a)):''},x=f($('p1').value),y=f($('p2').value);$('vs').innerHTML=x?x+(y?'<b>vs</b>'+y:''):''}
+function vs(){const f=v=>{const d=v&&listOf(v),a=d?Object.keys(d.c).map(i=>N[i]):[];return a.length?card(N[d.k]||cover(a)):''},x=f($('p1').value),y=f($('p2').value);$('vs').innerHTML=x?x+(y?'<b>vs</b>'+y:''):'';const v=$('p2').value;$('pw').parentNode.hidden=!v;$('pwn').hidden=!v||!$('pw').value;if(v&&$('pw').value)$('pwn').textContent=skill(v)}
+$('pw').onchange=()=>vs();
 $('p1').onchange=$('p2').onchange=()=>vs();
 function pick(u){sel=u;const w=u&&P&&where(u);$('pd').hidden=!w;document.body.classList.toggle('pick',!!w);document.querySelectorAll('.gc').forEach(b=>b.classList.toggle('on',b.dataset.u===u));if(!w){sel=null;return}
   const{c,z,k}=w,n=inf(c),b=(a,t,g)=>`<button data-do="${a}"${g?' class="go"':''}>${esc(t)}</button>`,p=parseInt(pt(c))||0;
   $('pc').innerHTML=card(n,{cost:false,pt:z==='bf'?pt(c):undefined});$('pdn').textContent=n.n;$('pdt').innerHTML=esc([n.t,z==='bf'?pt(c):n.p].filter(Boolean).join(', '))+' '+mana(n.m||'');$('pdr').innerHTML=mana(n.x||'');$('pdr').hidden=!n.x;
-  $('pa').innerHTML=z==='hand'?b('bf','Play',1)+b('gy',/Instant|Sorcery/.test(n.t)?'Cast, then graveyard':'Discard')+b('bot','Bottom of library')+b('top','Top of library')+b('ex','Exile')
+  $('pa').innerHTML=P.ai?duelAct(w,b):z==='hand'?b('bf','Play',1)+b('gy',/Instant|Sorcery/.test(n.t)?'Cast, then graveyard':'Discard')+b('bot','Bottom of library')+b('top','Top of library')+b('ex','Exile')
     :b('tap',c.tp?'Untap':'Tap',1)+(isC(c)&&k===P.a&&!c.tp&&p>0?b('hit',`Attack and hit for ${p}`):'')+(/Equipment|Aura/.test(n.t)?b('att',c.at?'Move to another creature':'Attach')+(c.at?b('det','Detach'):''):'')+b('up','+1 counter')+b('dn','−1 counter')+(c.k?b('gy','Remove token'):b('gy','Graveyard')+b('ex','Exile')+b('hand','Back to hand')+b('top','Top of library'))+(P.s.length>1?b('give','Give to '+P.s[1-k].n):'')}
-function doit(a){const w=where(sel);if(!w)return pick(null);const{c,k}=w,u=c.u;
+function doit(a){const w=where(sel);if(!w)return pick(null);const{c,k}=w,u=c.u;if(P.ai&&duelDo(a,w))return;
   if(a==='bf'){const n=inf(c);move(u,/Instant|Sorcery/.test(front(n))?'gy':'bf');if(/Instant|Sorcery/.test(front(n)))say(`${n.n} cast. Do what it says, then carry on.`);return}
   if(a==='gy'||a==='ex'||a==='hand')return move(u,a);if(a==='top')return move(u,'lib',{top:1});if(a==='bot')return move(u,'lib');if(a==='give')return move(u,'bf',{k:1-k});
   if(a==='att'){att=u;pick(null);return say('Now tap the creature it goes on.')}
@@ -804,18 +814,105 @@ function doit(a){const w=where(sel);if(!w)return pick(null);const{c,k}=w,u=c.u;
   a==='up'||a==='dn'?(playDraw(),pick(u)):(pick(null),playDraw())}
 function hurt(k,p){if(P.s.length>1)P.s[1-k].life-=p;else P.foe-=p;const l=P.s.length>1?P.s[1-k].life:P.foe,n=P.s.length>1?P.s[1-k].n:'Your opponent';say(l<=0?`${n} is at ${l} life. ${P.s[k].n} wins on turn ${P.t}!`:`${n} takes ${p} and is at ${l}.`)}
 const drawC=k=>{const s=P.s[k];if(!s.lib.length){say(`${s.n} has no cards left to draw and loses.`);return}s.hand.push(s.lib.shift())};
-$('pset').onsubmit=x=>{x.preventDefault();if($('p1').value)begin($('p1').value,$('p2').value,+$('pl').value);else say('Make a deck in the deck builder first.')};
+$('pset').onsubmit=x=>{x.preventDefault();if($('p1').value)begin($('p1').value,$('p2').value,+$('pl').value,$('pw').value);else say('Make a deck in the deck builder first.')};
 $('play').addEventListener('click',x=>{const b=x.target.closest('button');if(!b||!P)return;const v=b.dataset;
-  if(v.u){const w=where(v.u);if(att){const a=where(att);if(w&&w.z==='bf'&&isC(w.c)&&a&&att!==v.u){keepP();a.c.at=v.u;att=null;playDraw()}else{att=null;say('That is not a creature on the table, so nothing was attached.')}return}
+  if(v.u){const w=where(v.u);if(P.ai&&!b.closest('#ps')&&duelTap(v.u,w))return;if(att){const a=where(att);if(w&&w.z==='bf'&&isC(w.c)&&a&&att!==v.u){keepP();a.c.at=v.u;att=null;playDraw()}else{att=null;say('That is not a creature on the table, so nothing was attached.')}return}
     if(sel===v.u)return doit(w.z==='hand'?'bf':'tap');return pick(v.u)}
   if(v.lf){const[k,d]=v.lf.split(',');keepP();k==='f'?P.foe+=+d:P.s[k].life+=+d;playDraw()}
-  else if(v.dr){keepP();drawC(+v.dr);playDraw()}else if(v.z){const[k,z]=v.z.split(',');zone(+k,z)}});
+  else if(v.dr){keepP();drawC(+v.dr);playDraw()}else if(v.z){const[k,z]=v.z.split(',');if(P.ai&&k==='1'&&z==='lib')return say('The computer keeps its library hidden.');zone(+k,z)}});
 $('pa').onclick=x=>{const a=x.target.closest('button')?.dataset.do;if(a)doit(a)};$('pdx').onclick=()=>pick(null);
 $('pn').onclick=()=>{keepP();att=null;if(P.s.length>1){P.a=1-P.a;if(!P.a)P.t++}else P.t++;const s=P.s[P.a];s.bf.forEach(c=>c.tp=0);drawC(P.a);pick(null);playDraw();$('play').scrollIntoView()};
 $('pu').onclick=()=>{if(!past.length)return;P=JSON.parse(past.pop());att=null;pick(null);playDraw()};
 $('pm').onclick=()=>{keepP();const s=P.s[P.a];s.mu++;s.lib.push(...s.hand);mix(s.lib);s.hand=s.lib.splice(0,7);pick(null);playDraw();say(`New hand. If you keep it, put ${s.mu} ${s.mu===1?'card':'cards'} on the bottom of your library.`)};
-$('pr').onclick=()=>begin(P.s[0].v,P.s[1]?.v||'',P.life);
+$('pr').onclick=()=>begin(P.s[0].v,P.s[1]?.v||'',P.life,P.ai);
 $('pe').onclick=()=>{const a=P.s[0].v,b=P.s[1]?.v||'';P=null;past=[];if(a[0]==='r'&&DR?.done){pdr=true;return playDraw()}playDraw();$('p1').value=a;$('p2').value=b;vs()};
+/* the computer as opponent: game.js knows the rules, this part shows them and asks */
+const RG=mcaGame(inf);let fl=false,blk=null;
+function skill(v){const d=listOf(v);if(!d)return'';let a=0,b=0;for(const i in d.c){const n=N[i];if(!n||land(n))continue;a+=d.c[i];if(RG.knows(n))b+=d.c[i]}return b<8?`The computer understands only ${b} of the ${a} spells in this deck. Better choose another one.`:b===a?'The computer can play every spell in this deck.':`The computer can play ${b} of the ${a} spells in this deck. When it draws one of the others, it draws again.`}
+function duel(a,b,life){const s=[side(a,0,life),side(b,1,life)];if(s.some(x=>!x))return say('That deck is gone. Choose another one.');pdr=false;s[0].dn=s[0].n;s[0].n='You';s[1].dn=s[1].n;s[1].n='The computer';s[1].ai=1;P={t:1,a:0,life,foe:life,s,ai:1,auras:1,q:[],log:[],n:1000,st:Math.random()<.5?0:1};past=[];blk=null;att=null;fl=false;RG.hand(P,1);P.log.push(P.st?'The computer starts.':'You start, so you do not draw a card this turn.');P.nx=P.st?'cb':'hb';pick(null);goOn();$('ptab').scrollIntoView()}
+function turn(k){const f=!P.c0;if(P.c0&&k===P.st)P.t++;P.c0=1;P.k=k;P.cb=null;P.done=0;RG.begin(P,k,f)}
+const steps={
+  cb(){if(P.c0)P.log=[];P.ph='cpu';turn(1);P.nx='cm'},
+  cm(){P.nx=RG.main(P,1)?'cm':'ca'},
+  ca(){const l=RG.attack(P,1);if(!l.length){P.nx='ce';return}P.cb={at:l.map(c=>c.u),bl:{}};RG.log(P,`The computer attacks with ${l.map(c=>inf(c).n.split(' // ')[0]).join(', ')}.`);RG.swing(P,1,P.cb.at);P.nx='cw'},
+  cw(){if(!P.cb.at.length){P.cb=null;P.nx='c2'}else P.ph='blk'},
+  ct(){P.ph='cpu';P.cb.bd={};for(const u in P.cb.bl)if(P.cb.bl[u].length)P.cb.bd[u]=1;RG.tricks(P,1,P.cb);P.nx='cd'},
+  cd(){RG.damage(P,1,P.cb);P.cb=null;P.nx='c2'},
+  c2(){P.nx=RG.main(P,1)?'c2':'ce'},
+  ce(){RG.pingAll(P,1);RG.end(P,1);P.nx='hb'},
+  hb(){turn(0);P.ph='main';for(const c of P.s[0].bf){const t=RG.read(c).rest.find(x=>/^At the beginning of your upkeep/.test(x));if(t)RG.log(P,`Remember ${inf(c).n}: ${t.replace(/~/g,'it')}`)}},
+  ha(){const at=P.cb.at.map(u=>where(u)?.c).filter(Boolean),o=at.length?RG.blocks(P,1,at):{};P.cb.bl=o;P.cb.bd={};let q=0;for(const a of at)if(o[a.u]?.length){q=1;P.cb.bd[a.u]=1;RG.log(P,`${o[a.u].map(u=>inf(where(u).c).n).join(' and ')} ${o[a.u].length>1?'block':'blocks'} ${inf(a).n}.`)}if(at.length&&!q)RG.log(P,'The computer does not block.');
+    if(at.length&&(q||P.s[0].hand.some(c=>quick(inf(c))&&RG.pay(P,0,inf(c).m))||at.some(c=>RG.read(c).fire&&RG.pay(P,0,RG.read(c).fire.m))))P.ph='trick';else P.nx='hd'},
+  hd(){RG.tricks(P,1,P.cb);RG.damage(P,0,P.cb);P.cb=null;P.ph='main'},
+  he(){RG.end(P,0);const x=P.s[0].hand.length-7;for(let i=0;i<x;i++)P.q.push({op:{a:'drop'},k:0,n:'More than seven cards'});P.nx='cb'}};
+const quick=n=>/Instant/.test(front(n))||/(^|\n)Flash\b/.test(n.x);
+/* carry on until the person has to decide something */
+function goOn(){for(let g=0;g<200;g++){RG.check(P);if(P.over!=null||P.hold||RG.run(P)||!P.nx||P.over!=null)break;const n=P.nx;P.nx=null;steps[n]()}playDraw()}
+const wait=()=>P.over==null&&!P.hold&&P.q?.length?P.q[0]:null,srcOf=e=>where(e.src)?.c,sname=u=>inf(where(u)?.c||{}).n.split(' // ')[0];
+const sgn=x=>(x>=0?'+':'')+x,XV=(x,e)=>x==='X'?e?.x||0:x;
+const tell=(o,e)=>{const x=XV(o.x,e),c=(q,w)=>`${q} ${w}${q===1?'':'s'}`;switch(o.a){case'dmg':return`${x} damage`;case'kill':return'destroy';case'exile':return'exile';case'bounce':return'back to hand';case'pump':return`${sgn(o.p)}/${sgn(o.t)}${o.k.length?' and '+o.k.join(', '):''} this turn`;case'ct':return c(x,'+1/+1 counter');case'tap':return'tap';case'untap':return'untap';case'nobl':return'cannot block this turn';case'raise':return'bring back from your graveyard';case'draw':return`draw ${c(x,'card')}`;case'life':return o.n<0?`${o.who==='you'?'you lose':o.who==='opp'?'the opponent loses':'everyone loses'} ${x} life`:`gain ${x} life`;case'disc':return`opponent discards ${c(x,'card')}`;case'loot':return`discard ${c(x,'card')}`;case'token':return c(x,`${o.k.p} ${o.k.n} token`);case'team':return`your creatures get ${sgn(o.p)}/${sgn(o.t)}${o.k.length?' and '+o.k.join(', '):''}`;case'massb':return`all creatures get ${sgn(o.p)}/${sgn(o.t)}`;case'teamct':return'counters on your creatures';case'mass':return`${XV(o.d,e)} damage to each creature`;case'wipe':return'destroy all creatures';case'ramp':return'fetch a basic land';case'edict':return'opponent sacrifices a creature';case'mill':return`mill ${c(x,'card')}`;case'counter':return'counter a spell';default:return'nothing'}};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const ask=e=>{const o=e.op,x=XV(o.x,e);switch(o.a){case'mode':return'Choose one.';case'drop':return'Choose a card to discard.';case'sacr':return'Choose a creature to sacrifice.';case'raise':return'Which creature comes back?';case'attach':return'Which creature does it go on?';case'dmg':return`${x} damage. To what?`;case'kill':return'Destroy what?';case'exile':return'Exile what?';case'bounce':return'What goes back to hand?';default:return cap(tell(o,e))+'. Which one?'}};
+const opts=e=>RG.legal(P,e.op,e.k,srcOf(e));
+const lit=c=>{const e=wait();if(e)return opts(e).some(t=>t.u===c.u);if(P.ph==='att')return P.pk?.includes(c.u);if(P.ph==='blk')return blk===c.u||P.cb.at.includes(c.u);return false};
+const flag=c=>{const w=where(c.u),t=[];if(P.cb?.at.includes(c.u)||P.ph==='att'&&P.pk?.includes(c.u))t.push('Attacks');if(P.cb)for(const a in P.cb.bl)if(P.cb.bl[a].includes(c.u))t.push('Blocks');if(c.dm&&isC(c))t.push(c.dm+' damage');if(!t.length&&c.sk&&isC(c)&&P.k===w.k&&!RG.stat(P,c).k.has('haste'))t.push('New');return t.length?`<small class="tg${c.dm?' d':''}">${esc(t.join(', '))}</small>`:''};
+const landsOpen=l=>fl||!!wait()&&l.some(lit),farLands=l=>landsOpen(l)?`<div class="gr">${l.map(c=>tile(c,'bf')).join('')}</div>`:'',landBtn=l=>{const op=landsOpen(l),m={};l.forEach(c=>{const n=inf(c).n;m[n]=(m[n]||0)+1});return`<button id="pl1" data-fl="1" aria-expanded="${!!op}">Lands: ${esc(Object.entries(m).map(([n,q])=>q>1?`${q} ${n}`:n).join(', '))}</button>`};
+function duelDraw(){const B=(d,t,g)=>`<button data-g="${d}"${g?' class="go"':''}>${esc(t)}</button>`,row=(...b)=>`<div class="ch">${b.join('')}</div>`,e=wait();let h='';
+  if(P.over!=null)h=`<p><b>${P.over==='draw'?'A draw.':P.over===0?'You win!':'The computer wins.'}</b> Turn ${P.t}, ${P.s[0].life} to ${P.s[1].life} life.</p>`+row(B('again','Play again',1),B('leave','Choose other decks'));
+  else if(P.hold){const c=where(P.hold.u).c;h=`<p><b>The computer casts ${esc(inf(c).n)}.</b> ${esc(inf(c).t)}${pt(c)?', '+esc(inf(c).p):''}. You can stop it.</p>`+row(B('let','Let it happen',1),...RG.answers(P,0,c).map(a=>B('no'+a.u,`Counter with ${inf(a).n}`)))}
+  else if(e){const o=opts(e);h=`<p><b>${esc(e.n||'')}</b> ${esc(ask(e))}</p>`+row(...o.slice(0,24).map((t,j)=>B('t'+j,t.m!=null?cap(e.op.l[t.m].map(x=>tell(x,e)).join(', ')):t.pl!=null?(t.pl?'The computer':'You'):sname(t.u)+(where(t.u).z==='bf'?(isC(where(t.u).c)?' '+pt(where(t.u).c):'')+(where(t.u).k?', theirs':', yours'):''))),['drop','sacr'].includes(e.op.a)&&!e.free?'':B('skip',e.op.a==='mode'?'Something else, I do it myself':'None'))}
+  else if(P.ph==='att'){const q=P.pk.length;h=`<p><b>Attack.</b> Tap the creatures that attack.</p>`+row(...P.s[0].bf.filter(c=>RG.canAtt(P,c)).map(c=>`<button data-g="a${c.u}" aria-pressed="${P.pk.includes(c.u)}">${esc(inf(c).n)} ${pt(c)}</button>`))+row(B('swing',q?`Attack with ${q}`:'Attack with nothing',1),B('noatt','Back'))}
+  else if(P.ph==='trick')h=`<p><b>Blocks are set.</b> ${P.cb.at.map(u=>esc(sname(u)+(P.cb.bl[u]?.length?' is blocked by '+P.cb.bl[u].map(sname).join(' and '):' is not blocked'))).join('. ')}. You can still cast instants.</p>`+row(B('deal','Deal the damage',1));
+  else if(P.ph==='blk'){const mine=P.s[0].bf.filter(c=>isC(c)),q=P.cb.at.map(u=>where(u).c),un=q.filter(a=>!P.cb.bl[a.u]?.length).reduce((x,a)=>x+RG.fight(P,a,[]).thru,0);h=`<p><b>The computer attacks.</b> Choose your blockers. You are at ${P.s[0].life} life.</p>`+q.map(a=>{const can=mine.filter(b=>RG.canBlock(P,b,a)),k=[...RG.stat(P,a).k];return`<div class="bk"><span>${esc(inf(a).n)} ${pt(a)}${k.length?' ('+esc(k.join(', '))+')':''}</span>${can.length?row(...can.map(b=>`<button data-g="b${a.u},${b.u}" aria-pressed="${!!P.cb.bl[a.u]?.includes(b.u)}">${esc(inf(b).n)} ${pt(b)}</button>`)):'You have nothing that can block it.'}</div>`}).join('')+row(B('blocked',un?`Done, take ${un} damage`:'Done blocking',1))}
+  else h=`<p><b>Your turn ${P.t}.</b> ${P.done?'Play more cards, or end your turn.':'Play cards from your hand, then attack.'}</p>`+row(P.done||!P.s[0].bf.some(c=>RG.canAtt(P,c))?'':B('att','Attack',1),B('end','End turn',P.done||!P.s[0].bf.some(c=>RG.canAtt(P,c))));
+  $('ps').innerHTML=h;$('ps').setAttribute('aria-live','polite');
+  $('pl0').innerHTML=P.log.length?`<p tabindex="0" aria-label="What happened">${P.log.map(t=>esc(t.replace(/(?<=[a-z:] )The computer/g,'the computer'))).join(' ')}</p>`:'';const l=$('pl0').firstChild;if(l&&P.ph!=='main')l.scrollTop=9999}
+function aimAt(t){const e=P.q[0];keepP();P.q.shift();if(!t)RG.log(P,`${e.n}: nothing chosen.`);else RG.act(P,e,t);goOn()}
+function block(a,b){keepP();const o=P.cb.bl,had=o[a]?.includes(b);for(const x in o)o[x]=o[x].filter(u=>u!==b);if(!had)(o[a]??=[]).push(b);blk=null;playDraw()}
+$('ps').onclick=x=>{const g=x.target.closest('button')?.dataset.g;if(!g||!P?.ai)return;const top=()=>$('ptab').scrollIntoView();
+  if(g==='again')return $('pr').onclick();if(g==='leave')return $('pe').onclick();pick(null);
+  if(g==='let'||/^no/.test(g)){const h=P.hold,w=where(h.u);keepP();P.hold=null;if(g==='let')RG.play(P,1,{c:w.c,x:h.x,t:h.t});else{const a=where(g.slice(2)).c;RG.spend(P,0,inf(a).m);RG.log(P,`You cast ${inf(a).n}: ${inf(w.c).n} is countered.`);RG.leave(P,a,'gy');RG.leave(P,w.c,'gy')}return goOn()}
+  if(/^t\d/.test(g))return aimAt(opts(P.q[0])[+g.slice(1)]);if(g==='skip')return aimAt(null);
+  if(/^a[c]/.test(g))return choose(g.slice(1));if(/^b[c]/.test(g))return block(...g.slice(1).split(','));
+  if(g==='att'){keepP();P.ph='att';P.pk=[];playDraw();return}
+  if(g==='noatt'){P.ph='main';playDraw();return}
+  if(g==='swing'){keepP();const l=P.pk;P.pk=null;P.ph='main';if(!l.length)return playDraw();P.done=1;P.cb={at:l,bl:{}};RG.log(P,`You attack with ${l.map(sname).join(', ')}.`);RG.swing(P,0,l);P.nx='ha';goOn();return top()}
+  if(g==='deal'){keepP();P.nx='hd';return goOn()}
+  if(g==='blocked'){const m=P.cb.at.find(u=>P.cb.bl[u]?.length===1&&RG.stat(P,where(u).c).k.has('menace'));if(m)return say(`${sname(m)} has menace: it takes two blockers or none.`);keepP();blk=null;P.nx='ct';goOn();return top()}
+  if(g==='end'){keepP();P.nx='he';P.done=0;goOn();return top()}};
+function choose(u){const c=where(u).c,j=P.pk.indexOf(u);if(j>=0)P.pk.splice(j,1);else{if(!RG.canAtt(P,c)&&blk!==u){blk=u;return say(`${inf(c).n} ${c.tp?'is tapped':c.sk?'arrived this turn':'cannot attack'}. Tap it again if it can attack anyway.`)}P.pk.push(u)}blk=null;playDraw()}
+/* a card on the table was tapped; true when that meant something */
+function duelTap(u,w){const e=wait();if(P.over!=null||P.hold)return false;if(e){const t=opts(e).find(t=>t.u===u);if(t)aimAt(t);else say('That card cannot be chosen here.');return true}
+  if(P.ph==='att'&&w.z==='bf'&&w.k===0&&isC(w.c)){choose(u);return true}
+  if(P.ph==='blk'&&w.z==='bf'){if(w.k===0&&isC(w.c)){const l=P.cb.at.filter(a=>RG.canBlock(P,w.c,where(a).c));if(!l.length){say(`${inf(w.c).n} cannot block here.`);return true}if(l.length===1)block(l[0],u);else{const a=l.find(a=>P.cb.bl[a]?.includes(u));if(a)block(a,u);else{blk=u;playDraw();say('Now tap the attacker it blocks.')}}return true}
+    if(blk&&P.cb.at.includes(u)){if(RG.canBlock(P,where(blk).c,w.c))block(u,blk);else say(`${sname(blk)} cannot block ${sname(u)}.`);return true}}
+  return false}
+function duelAct(w,b){const{c,z,k}=w,n=inf(c),r=RG.read(c);if(z==='hand')return b('bf','Play',1)+b('free','Put down without paying')+b('gy','Discard')+b('bot','Bottom of library')+b('top','Top of library')+b('ex','Exile');
+  return(k===0&&r.ping&&!c.tp?b('use',`Tap: ${r.ping.x} damage`,1):'')+(k===0&&r.fire?b('fire',`${sgn(r.fire.p)}/${sgn(r.fire.t)} for ${r.fire.m.replace(/[{}]/g,'')}`,1):'')+(k===0&&r.eq&&r.att?b('equip',`Equip for ${r.eq.replace(/[{}]/g,'')}`,1):'')+b('tap',c.tp?'Untap':'Tap')+(/Equipment|Aura/.test(n.t)?b('att',c.at?'Move to another creature':'Attach'):'')+(isC(c)?b('tu','+1/+1 this turn')+b('td','−1/−1 this turn'):'')+b('up','+1 counter')+b('dn','−1 counter')+b('gy',isC(c)?'Dies':'Graveyard')+b('ex','Exile')+(c.k?'':b('hand','Back to hand')+b('top','Top of library'))+b('give',k?'Take control':'Give to the computer')}
+function duelDo(a,w){const{c,k,z}=w,n=inf(c),s=P.s[0],nm=n.n.split(' // ')[0],busy=wait()||P.hold;
+  if(z==='bf'){if(a==='gy'){keepP();RG.die(P,c);pick(null);goOn();return true}
+    if(a==='tu'||a==='td'){keepP();const d=a==='tu'?1:-1;c.tb=[(c.tb?.[0]||0)+d,(c.tb?.[1]||0)+d,c.tb?.[2]||[]];playDraw();pick(where(c.u)?c.u:null);return true}
+    const r=RG.read(c),pays=m=>{keepP();if(!m||RG.spend(P,0,m))return true;past.pop();say('You do not have enough untapped mana for that.');return false};
+    if(busy&&['use','fire','equip'].includes(a)){say('Finish the choice at the top first.');return true}
+    if(a==='use'){if(c.sk&&isC(c)&&!RG.stat(P,c).k.has('haste')){say(`${nm} arrived this turn and cannot tap yet.`);return true}if(!pays(r.ping.m))return true;c.tp=1;P.q.push({op:{a:'dmg',x:r.ping.x,f:r.ping.f},k:0,src:c.u,n:nm});pick(null);goOn();return true}
+    if(a==='fire'){if(!pays(r.fire.m))return true;c.tb=[(c.tb?.[0]||0)+r.fire.p,(c.tb?.[1]||0)+r.fire.t,c.tb?.[2]||[]];playDraw();pick(c.u);return true}
+    if(a==='equip'){if(P.ph!=='main'){say('Equip in your main phase.');return true}if(!s.bf.some(x=>isC(x))){say('You have no creature to put it on.');return true}if(!pays(r.eq))return true;P.q.push({op:{a:'attach',f:{w:'creature',mine:1}},k:0,src:c.u,n:nm});pick(null);goOn();return true}
+    return false}
+  if(z!=='hand'||!(a==='bf'||a==='free'||/^x\d/.test(a)))return false;
+  if(busy){say('Finish the choice at the top first.');return true}if(P.over!=null){say('This game is over.');return true}
+  const free=a==='free',sp=/Instant|Sorcery/.test(front(n));
+  if(land(n)&&!sp){if(P.ph!=='main'){say('Lands are played in your main phase.');return true}if(s.ld&&!free){say('You already played a land this turn. "Put down without paying" does it anyway.');return true}keepP();const was=s.ld;RG.land(P,0,c);if(free&&was)s.ld=was;RG.log(P,`You play ${nm}.`);later(c);pick(null);goOn();return true}
+  if(P.ph!=='main'&&!quick(n)){say('Only instants can be cast now.');return true}
+  let x=0;if(/\{X\}/.test(n.m)&&a==='bf'){const m=RG.pay(P,0,n.m,0)?RG.maxX(P,0,n.m):0;if(m){$('pa').innerHTML=Array.from({length:m},(_,i)=>`<button data-do="x${i+1}"${i+1===m?' class="go"':''}>X = ${i+1}</button>`).join('');return true}}if(/^x/.test(a))x=+a.slice(1);
+  const r=RG.read(c),whole=!sp||RG.whole(n);if(sp&&whole&&RG.needs(r.ops[0])&&!RG.legal(P,r.ops[0],0,c).length){say(`${nm} has no target right now.`);return true}
+  keepP();if(!free&&!RG.spend(P,0,n.m,x)){past.pop();say(`Not enough untapped mana for ${nm}. "Put down without paying" does it anyway.`);return true}
+  RG.log(P,`You cast ${nm}${x?` with X = ${x}`:''}.`);pick(null);
+  if(RG.counter(P,1,c)){RG.leave(P,c,'gy');goOn();return true}
+  if(sp&&!whole){RG.leave(P,c,'gy');RG.log(P,`Do what ${nm} says: ${n.x.replace(/\([^)]*\)/g,'').replace(/\n/g,' ').slice(0,260)}`);goOn();say(`${nm} is one you carry out yourself.`);return true}
+  RG.cast(P,0,c,{x});if(!sp)later(c);goOn();return true}
+/* what happens on arrival and the engine does not know */
+function later(c){const t=RG.read(c).rest.filter(x=>/~ enters|^As ~|^Choose|^Enchant /.test(x));if(t.length)RG.log(P,`Do it yourself: ${t.join(' ').replace(/~/g,inf(c).n)}`)}
+$('play').addEventListener('click',x=>{if(x.target.closest('#pl1')){fl=!fl;playDraw()}});
 /* zone list: search the library, use the graveyard */
 let zk=0,zz='';
 function zone(k,z){zk=k;zz=z;const s=P.s[k],a=z==='lib'?[...s[z]].sort((x,y)=>inf(x).n.localeCompare(inf(y).n)):[...s[z]].reverse(),b=(t,d,u)=>`<button data-to="${d}" data-u="${u}">${t}</button>`,seen={};
@@ -830,7 +927,7 @@ $('zb').onclick=x=>{const b=x.target.closest('button');if(!b)return;const v=b.da
   if(v.tk!=null){const[n,p]=v.tk.split('|');token(n,p);return}
   if(v.to){const w=where(v.u);if(!w)return;const n=inf(w.c).n,lib=zz==='lib';if(v.to==='top'){if(lib){keepP();const c=s.lib.splice(w.j,1)[0];mix(s.lib);s.lib.unshift(c);playDraw()}else move(v.u,'lib',{top:1})}else{move(v.u,v.to);if(lib)mix(s.lib)}playDraw();$('z').close();say(n+(v.to==='hand'?' is in hand.':v.to==='bf'?' is on the table.':v.to==='top'?' is on top of the library.':v.to==='gy'?' is in the graveyard.':' is exiled.')+(lib?' Library shuffled.':''))}};
 $('zx').onclick=()=>$('z').close();$('z').onclick=x=>{if(x.target===$('z'))$('z').close()};
-function token(n,p){keepP();P.s[P.a].bf.push({u:'c'+uid++,i:0,o:P.a,w:P.t,k:{n,t:'Token Creature',x:'',m:'',c:'C',p,v:0}});playDraw();say(`${n} token made.`)}
+function token(n,p){keepP();P.s[P.a].bf.push({u:'c'+(P.ai?P.n=Math.max(P.n||1000,uid)+1:uid++),sk:P.ai?1:0,i:0,o:P.a,w:P.t,k:{n,t:'Token Creature',x:'',m:'',c:'C',p,v:0}});playDraw();say(`${n} token made.`)}
 $('po').onclick=()=>{pick(null);const o=new Set;P.s.forEach(s=>['hand','lib','bf','gy','ex','cmd'].forEach(z=>s[z].forEach(c=>{for(const m of inf(c).x.matchAll(/(\d+\/\d+) ([^.]*?) creature tokens?/g)){const w=m[2].split(' ').filter(q=>/^[A-Z]/.test(q)).join(' ');if(w)o.add(w+'|'+m[1])}})));
   $('zh').textContent='Make a token';$('zb').innerHTML=`<div id="tk1">${[...o].slice(0,14).map(t=>`<button data-tk="${esc(t)}">${esc(t.replace('|',' '))}</button>`).join('')}</div><form id="tkf"><input id="tn" placeholder="Name, such as Cat" aria-label="Token name" maxlength="30"><input id="tt" placeholder="2/2" aria-label="Power and toughness" maxlength="7"><button class="go">Make this token</button></form>`;
   $('tkf').onsubmit=e=>{e.preventDefault();token($('tn').value.trim()||'Token',$('tt').value.trim()||'1/1')};$('z').showModal()};
