@@ -1,11 +1,11 @@
 /* Reads a card from a photo, on this device: title strip and bottom line through Tesseract (public/read), then the closest real card name. */
 {
-let worker=null,names=null,index=null;
+let worker=null,names=null,index=null,part=0,listed=false;
 const load=()=>worker??=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/read/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
-  return Tesseract.createWorker('eng',1,{workerPath:'/read/worker.min.js',corePath:'/read',langPath:'/read',gzip:true})})().catch(e=>{worker=null;throw e});
+  return Tesseract.createWorker('eng',1,{workerPath:'/read/worker.min.js',corePath:'/read',langPath:'/read',gzip:true,logger:m=>{const k=['loading tesseract core','initializing tesseract','loading language traineddata','initializing api'].indexOf(m.status);if(k>=0)part=Math.max(part,(k+(m.progress||0))/4)}})})().then(w=>{part=1;return w}).catch(e=>{worker=null;throw e});
 const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
 const loadNames=()=>names??=(async()=>{const r=await fetch('/api/names',{redirect:'manual'});if(!r.ok)throw 0;const a=await r.json(),l=[];for(const n of a.names)for(const p of n.split(' // '))l.push({n,f:flat(p)});
-  index=new Map;l.forEach((x,i)=>{for(const g of grams(x.f)){let v=index.get(g);if(!v)index.set(g,v=[]);v.push(i)}});return l})().catch(e=>{names=null;throw e});
+  index=new Map;l.forEach((x,i)=>{for(const g of grams(x.f)){let v=index.get(g);if(!v)index.set(g,v=[]);v.push(i)}});listed=true;return l})().catch(e=>{names=null;throw e});
 const grams=s=>{const t=' '+s+' ',o=new Set;for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
 /* smallest number of changes that turns the name into some part of the line */
 const dist=(n,l)=>{let p=new Array(l.length+1).fill(0);for(let i=1;i<=n.length;i++){const c=[i];for(let j=1;j<=l.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(n[i-1]!==l[j-1]));p=c}return Math.min(...p)};
@@ -26,17 +26,20 @@ function local(src){const w=src.width,h=src.height,g=src.getContext('2d'),d=g.ge
   q=Math.sqrt(q/v.length)||1;for(let i=0;i<v.length;i++)p[i*4]=p[i*4+1]=p[i*4+2]=Math.max(0,Math.min(255,235-(D[i]/q-.35)*130));
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(d,0,0);return c}
 const invert=c=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.filter='invert(1)';g.drawImage(c,0,0);const a=g.getImageData(0,0,1,1).data[0],b=c.getContext('2d').getImageData(0,0,1,1).data[0];if(Math.abs(a+b-255)>8){const x=c.getContext('2d').getImageData(0,0,c.width,c.height);for(let i=0;i<x.data.length;i+=4)for(let k=0;k<3;k++)x.data[i+k]=255-x.data[i+k];g.putImageData(x,0,0)}return o};
-/* card: a canvas that holds just the card. Returns the likeliest names and what the bottom line says. */
-window.mcaRead=async card=>{const[w,all]=await Promise.all([load(),loadNames()]);const good=[],text=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;return d.text.split('\n').filter(x=>x.trim())},title=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;for(const l of d.lines){const g=l.words.filter(x=>x.confidence>55&&/\p{L}{2,}/u.test(x.text)).map(x=>x.text.replace(/[^\p{L}'’-]/gu,'')).join(' ');if(g.replace(/[^\p{L}]/gu,'').length>=4)good.push(g)}return d.text.split('\n').filter(x=>x.trim())};
-  let lines=[],body=[],hits=[];const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await title(c,m));hits=match(lines,all,body)};
+/* card: a canvas that holds just the card. Returns the likeliest names and what the bottom line says.
+   quick: only the title strip, for one of several pictures of the camera. step(share done, likeliest name so far) */
+window.mcaRead=async(card,{quick,step}={})=>{const[w,all]=await Promise.all([load(),loadNames()]);const good=[],text=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;return d.text.split('\n').filter(x=>x.trim())},title=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;for(const l of d.lines){const g=l.words.filter(x=>x.confidence>55&&/\p{L}{2,}/u.test(x.text)).map(x=>x.text.replace(/[^\p{L}'’-]/gu,'')).join(' ');if(g.replace(/[^\p{L}]/gu,'').length>=4)good.push(g)}return d.text.split('\n').filter(x=>x.trim())};
+  let lines=[],body=[],hits=[],n=0;const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await title(c,m));hits=match(lines,all,body);step?.(Math.min(.95,++n/(quick?4:8)),hits[0]?.s>.64?hits[0]:null)};step?.(.05,null);
   const t=cut(card,.04,.025,.8,.085,1100);await go(t,'6');
   if(need(.85))await go(local(t),'6');
   if(need(.85))await go(local(cut(card,.05,.02,.75,.085,760)),'7');
-  if(need(.8))await go(invert(t),'6');
-  if(need(.8)){const u=cut(card,.02,0,.96,.17,1300);await go(u,'11');if(need(.8))await go(local(u),'11')}
-  if(need(.8)){body=await text(cut(card,.08,.6,.84,.32,1300),'6');hits=match(lines,all,body)}
-  let foot='';try{const b=cut(card,.03,.9,.94,.095,1500);foot=(await text(b,'6')).join(' ')+' '+(await text(invert(b),'6')).join(' ')}catch{}
+  if(!quick&&need(.8))await go(invert(t),'6');
+  if(!quick&&need(.8)){const u=cut(card,.02,0,.96,.17,1300);await go(u,'11');if(need(.8))await go(local(u),'11')}
+  if(!quick&&need(.8)){body=await text(cut(card,.08,.6,.84,.32,1300),'6');hits=match(lines,all,body)}
+  let foot='';if(!quick||!need(.6))try{const b=cut(card,.03,.9,.94,.095,1500);foot=(await text(b,'6')).join(' ')+' '+(await text(invert(b),'6')).join(' ')}catch{}
   return{hits:hits.filter(h=>h.s>.5),lines,foot,good}};
+/* 0 to 1 while the reader loads, 1 when it can read */
+window.mcaRead.ready=()=>part>=1&&listed?1:Math.min(.98,part*.9+(listed?.08:0));
 window.mcaRead.warm=()=>{load().catch(()=>{});loadNames().catch(()=>{})};
 /* how well a printing fits the bottom line: number, set code, year of the copyright line */
 window.mcaRead.fit=(p,foot)=>{const u=foot.toUpperCase(),nr=u.match(/\d+/g)?.map(x=>x.replace(/^0+/,''))||[],o=p.o.replace(/\D/g,'').replace(/^0+/,'');let s=0;if(o&&nr.includes(o))s+=o.length>1?3:1;if(new RegExp('(^|[^A-Z0-9])'+p.a.toUpperCase()+'([^A-Z0-9]|$)').test(u))s+=3;if(u.includes(p.d.slice(0,4)))s+=2;return s};
