@@ -8,7 +8,7 @@ const COL={white:'W',blue:'U',black:'B',red:'R',green:'G'},WALK={plainswalk:'Pla
 const SKIP=/^(cycling|kicker|multikicker|flashback|morph|megamorph|buyback|madness|echo of|retrace|evoke|unearth|bestow|dash|embalm|eternalize|escape|foretell|disturb|plot|warp|suspend|basic landcycling|\w+cycling|reinforce|scavenge|encore|ninjutsu|convoke|affinity|improvise|delve|prowl|surge|spectacle|overload|splice|transmute|channel|soulshift|haunt|bushido|flanking|rampage|provoke|banding|cascade|storm|phasing|prowess|exalted|persist|undying|level up|outlast|partner|crew|miracle|devoid|changeling|split second|aftermath|fuse|awaken|cleave|emerge|escalate|jump-start|entwine|~ can't be countered|this spell can't be countered|cast this spell only|activate only|protection from)\b/i;
 const front=n=>n.t.split(' // ')[0],isL=n=>/Land/.test(front(n)),isC=n=>/Creature/.test(front(n)),isS=n=>/Instant|Sorcery/.test(front(n));
 const kws=s=>{const o=[];for(const k of KW)if(new RegExp('\\b'+k+'\\b','i').test(s))o.push(k);return o};
-const clean=n=>{let x=n.x.split('\n<>\n')[0].replace(/\([^)]*\)/g,'').replace(/ +/g,' ');const f=n.n.split(' // ')[0],e=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp(e(f),'g'),'~');if(f.includes(','))x=x.replace(new RegExp('\\b'+e(f.split(',')[0])+'\\b','g'),'~');
+const clean=n=>{let x=n.x.split('\n<>\n')[0].replace(/\([^)]*\)/g,'').replace(/ (?:It has|They have) "[^"]*"\.?/g,'').replace(/ +/g,' ');const f=n.n.split(' // ')[0],e=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp(e(f),'g'),'~');if(f.includes(','))x=x.replace(new RegExp('\\b'+e(f.split(',')[0])+'\\b','g'),'~');
   return x.replace(/\b[Tt]his (creature|spell|enchantment|artifact|land|permanent|Aura|Equipment|token|Vehicle)\b/g,'~').replace(/enters the battlefield/g,'enters').split('\n').map(s=>s.trim()).filter(Boolean)};
 /* what may be a target: {w:'creature'|'any'|'player'|'perm'|'art'|'ench'|'land', ...limits} */
 function what(s){const f={w:'creature'},t=s.toLowerCase();if(/any target|creature or player|creature, planeswalker, or player|creature, player/.test(t))return{w:'any'};if(/^(player|opponent)/.test(t))return{w:'player'};
@@ -22,12 +22,15 @@ function what(s){const f={w:'creature'},t=s.toLowerCase();if(/any target|creatur
 const T='((?:up to one )?(?:another )?target [^.]*?|any target|~|it|that creature|you|each opponent|each player|each creature[^.]*?|all creatures[^.]*?)';
 /* one sentence -> list of effects, or null when it is not understood */
 function sentence(s,ctx){if(/\bwhere X is\b|\bequal to the\b|divided as/.test(s))return null;if(/^(if ~ was kicked|if that creature would die this turn|if (it|a creature dealt damage this way) would die)/i.test(s.trim()))return[];s=s.replace(/,? (then proliferate|and untap it|and untap that creature)\.?$/,'').trim().replace(/\.$/,'').replace(/^(then|and) /i,'').replace(/^you may (have |)/i,'').replace(/^(have )/,'').replace(/^if you do, /i,'');if(!s)return[];let m;const L=s[0].toLowerCase()+s.slice(1);const R=x=>new RegExp('^'+x+'$','i').exec(s);
-  if(/^(scry|surveil|shuffle|it can't be regenerated|they can't be regenerated|that creature can't be regenerated|a creature destroyed this way can't be regenerated|those creatures can't be regenerated|look at (the top|target)|damage can't be prevented|the damage can't)/i.test(L))return[];
+  if(/^(add \{|scry|surveil|shuffle|it can't be regenerated|they can't be regenerated|that creature can't be regenerated|a creature destroyed this way can't be regenerated|those creatures can't be regenerated|look at (the top|target)|damage can't be prevented|the damage can't)/i.test(L))return[];
   const tgt=x=>/^(~|it)$/i.test(x)?{self:1}:/^that creature$/i.test(x)?{same:1}:/^any target$/i.test(x)?{w:'any'}:/target /i.test(x)?what(x.replace(/.*?target /i,'')):null;
   if(m=R('(?:~|it|he|she) deals (\\d+|X) damage to '+T+'( and \\d+ damage to .*)?')){const n=num(m[1]),x=m[2].toLowerCase();if(m[3])return null;if(/^each opponent$/.test(x))return[{a:'life',n:-1,x:n,who:'opp'}];if(x==='you')return[{a:'life',n:-1,x:n,who:'you'}];if(x==='each player')return[{a:'life',n:-1,x:n,who:'all'}];
     if(/^each creature/.test(x)){const all=/and each player/.test(x),f=what(x.replace(/^each /,'').replace(/ and each player/,''));return f&&[{a:'mass',d:n,f},...(all?[{a:'life',n:-1,x:n,who:'all'}]:[])]}const f=tgt(m[2]);return f&&!f.self&&[{a:'dmg',x:n,f}]}
   if(m=R('(destroy|exile) '+T)){const x=m[2];if(/^all creatures$/i.test(x))return[{a:'wipe',ex:/exile/i.test(m[1])}];if(!/target/i.test(x)&&!/that creature/i.test(x))return null;if(/ from .*graveyard| card/.test(x))return/graveyard/.test(x)?[{a:'none'}]:null;const f=tgt(x);return f&&f.w!=='player'&&f.w!=='any'?[{a:/exile/i.test(m[1])?'exile':'kill',f}]:/^target player's graveyard$/i.test(x)?[{a:'none'}]:null}
   if(/^its controller gains life equal to its power$/i.test(s))return[{a:'swords'}];
+  if(m=R('search your library for an? (|creature |artifact |enchantment |equipment |aura |instant or sorcery |legendary creature )card(?:, reveal (?:it|that card))?(?:,| and) put (?:it|that card) into your hand(?:, then shuffle)?'))return[{a:'tutor',w:m[1].trim().toLowerCase()}];
+  if(m=R('(?:you )?draw (\\w+) cards? and (?:you )?lose (\\d+) life'))return NUM[m[1]]?[{a:'draw',x:num(m[1])},{a:'life',n:-1,x:+m[2],who:'you'}]:null;
+  if(R('that player loses the game'))return[{a:'lose'}];
   if(m=R('return '+T+' to (?:its|their) owner\'s hand')){const f=tgt(m[1]);return f&&[{a:'bounce',f}]}
   if(m=R('return target creature card from your graveyard to (the battlefield|your hand)(?: tapped)?'))return[{a:'raise',to:/hand/.test(m[1])?'hand':'bf'}];
   if(m=R('(?:'+T+') gets ([+-](?:\\d+|X))/([+-](?:\\d+|X))(?: and gains ([^.]*?))? until end of turn')){if(/X/.test(m[2]+m[3]))return null;const g=m[4]?kws(m[4]):[];if(/^(all|each) creature/i.test(m[1]))return[{a:'massb',p:+m[2],t:+m[3],k:g}];const f=tgt(m[1]);return f&&[{a:'pump',p:+m[2],t:+m[3],k:g,f}]}
@@ -77,6 +80,8 @@ function read(n){let r=memo.get(n);if(r)return r;r={kw:[],on:{},lords:[],rest:[]
       if(/^Enchanted creature doesn't untap/.test(s)){(r.att??={p:0,t:0,k:[]}).frz=1;continue}
       if(m=/^Equip (\{.*\})/.exec(s)){r.eq=m[1];continue}if(/^Equip/.test(s)){r.rest.push(s);continue}
       if(m=/^(When|Whenever) ~ (enters|dies|attacks|enters or attacks|enters or dies|deals combat damage to a player|deals damage to a player|enters or deals combat damage to a player), (.*)$/.exec(s)){const e=effects(m[3]);if(!e.miss&&e.ops.length){for(const v of m[2].split(' or '))(r.on[/enters/.test(v)?'enter':/dies/.test(v)?'die':/attacks/.test(v)?'attack':'hit']??=[]).push(...e.ops);continue}r.rest.push(s);continue}
+      if(/^Whenever ~ deals (combat )?damage to a creature, destroy that creature\.?/.test(s)){r.kw.push('deathtouch');continue}
+      if(/if you didn't cast it from your hand, you lose the game/.test(s)){r.cost1=1;continue}
       if(m=/^At the beginning of your upkeep, sacrifice ~ unless you pay ((?:\{[^}]+\})+)\.?$/.exec(s)){r.upk=m[1];continue}
       if(m=/^At the beginning of (?:your|each) (upkeep|end step), (.*)$/.exec(s)){const e=effects(m[2]);if(!e.miss&&e.ops.length&&/upkeep/.test(m[1])&&!/^At the beginning of each/.test(s)){(r.on.upkeep??=[]).push(...e.ops);continue}r.rest.push(s);continue}
       if(m=/^((?:\{[^}]+\})+): ~ gets \+(\d+)\/\+(\d+) until end of turn\.?$/.exec(s)){r.fire={m:m[1],p:+m[2],t:+m[3]};continue}
@@ -99,7 +104,7 @@ const find=(P,u)=>{for(let k=0;k<2;k++)for(const z of['bf','hand','gy','ex','lib
 const log=(P,t)=>{(P.log??=[]).push(t);if(P.log.length>60)P.log.shift()};
 /* can the computer use this card? 2 fully, 1 without some of its text, 0 not at all */
 function knows(n){const r=read(n),t=front(n);if(isL(n))return 2;if(/\{X\}/.test(n.m)&&!r.ops.some(o=>o.x==='X'))return 0;if(isS(n)){if(BAD.test(clean(n).join(' '))||r.miss||!r.ops.length||r.ops.every(o=>o.a==='none'))return 0;if(r.ops.some(o=>o.f?.cmb)||/\{X\}/.test(n.m)!==JSON.stringify(r.ops).includes('"X"'))return 0;if(r.ops.some(o=>o.a==='swords'||o.f?.same)&&!r.ops.some(o=>['kill','exile','dmg','pump','ct','raise','untap'].includes(o.a)))return 0;return 2}
-  if(isC(n)){if(!/^[\d*+-]+\/[\d*+-]+$/.test(n.p||'')||(/\*/.test(n.p)&&!r.grow))return 0;if(r.rest.some(s=>BAD.test(s)))return 0;return r.rest.length?1:2}
+  if(isC(n)){if(!/^[\d*+-]+\/[\d*+-]+$/.test(n.p||'')||(/\*/.test(n.p)&&!r.grow))return 0;if(r.rest.some(s=>!/^(\{|Sacrifice|Discard|Pay|Tap |Remove|Exile)[^".]*: /.test(s)&&BAD.test(s.replace(/"[^"]*"/g,''))))return 0;return r.rest.length?1:2}
   if(r.aura&&r.att)return r.rest.length?(r.rest.some(s=>BAD.test(s))?0:1):2;if(r.eq&&r.att)return r.rest.length?1:2;if(/Planeswalker|Aura/.test(t))return 0;if((r.lords.length||r.mana||r.on.enter||r.on.upkeep)&&!r.rest.some(s=>BAD.test(s)))return r.rest.length?1:2;return 0}
 const base=c=>{const m=/^([\d*+-]+)\/([\d*+-]+)$/.exec(inf(c).p||'');const f=s=>{const q=/(-?\d+)/.exec(s);return q?+q[1]:0};return m?[f(m[1]),f(m[2])]:[0,0]};
 /* power, toughness and abilities as they are now */
@@ -145,12 +150,12 @@ function aim(P,op,k,e){let b=null;const src=e.src&&find(P,e.src)?.c||e.c;const p
   for(const t of legal(P,op,k,src)){if(t.pl!=null){if(op.a==='dmg'){const x=X(op,e);put(t,t.pl===k?-9:x>=P.s[t.pl].life?60:x*(P.s[t.pl].life<=10?.75:.45))}continue}
     const w=find(P,t.u),c=w.c,mine=w.k===k,v=worth(P,c);let g=0;
     if(op.a==='kill'||op.a==='exile'){const s=isCr(c)&&stat(P,c);g=s&&op.a==='kill'&&s.k.has('indestructible')?-1:v+(isCr(c)?0:-.5)}else if(op.a==='bounce')g=c.k?v:v*.45;else if(op.a==='dmg'){const s=stat(P,c),x=X(op,e);g=x>=s.t-(c.dm||0)&&!s.k.has('indestructible')?v+.2:-.5}
-    else if(op.a==='pump'){if(op.t<0||op.p<0){const s=stat(P,c);g=s.t-(c.dm||0)+op.t<=0?v:-.2}else{put(t,mine&&!c.tp&&!c.sk?.3+op.p*.35:-1);continue}}else if(op.a==='ct'){put(t,mine?v*.1+1.5*op.x:-3);continue}else if(op.a==='tap'){put(t,mine?-1:c.tp?0:v*.35);continue}else if(op.a==='nobl'){put(t,mine?-1:c.tp?0:v*.3);continue}else if(op.a==='untap'){put(t,mine?.2:-1);continue}else if(op.a==='sacr'){put(t,99-v);continue}else if(op.a==='raise'){put(t,op.to==='bf'?(inf(c).v||0)*1.1+1:1.5+(inf(c).v||0)*.2);continue}else g=.1;
+    else if(op.a==='pump'){if(op.t<0||op.p<0){const s=stat(P,c);g=s.t-(c.dm||0)+op.t<=0?v:-.2}else{put(t,mine&&!c.tp&&!c.sk?.3+op.p*.35:-1);continue}}else if(op.a==='ct'){put(t,mine?v*.1+1.5*op.x:-3);continue}else if(op.a==='tap'){put(t,mine?-1:c.tp?0:v*.35);continue}else if(op.a==='nobl'){put(t,mine?-1:c.tp?0:v*.3);continue}else if(op.a==='untap'){put(t,mine?.2:-1);continue}else if(op.a==='sacr'){put(t,99-v);continue}else if(op.a==='raise'){put(t,op.to==='bf'?R(c).cost1?-50:(inf(c).v||0)*1.1+1:1.5+(inf(c).v||0)*.2);continue}else g=.1;
     put(t,mine?-g:g)}
   return b}
 /* rough value of an effect for player k */
 function gain(P,op,k,e={}){const me=P.s[k],yo=P.s[1-k],x=X(op,e);if(needs(op)){const a=aim(P,op,k,e);return a?a.g:-4}
-  switch(op.a){case'draw':return Math.min(x,me.lib.length>8?9:0)*1.7;case'life':{const u=op.who==='you',o=op.who==='opp',l=op.n*x;if(op.who==='all')return me.life<=x?-50:yo.life<=x?50:(yo.life<me.life?.6:-.6);return u?(l<0?(me.life+l<=0?-60:me.life<6?l*.8:l*.25):l*(me.life<8?.45:.2)):(l<0?(yo.life+l<=0?60:-l*.55):-1)}
+  switch(op.a){case'tutor':return 2.4;case'lose':return 60;case'draw':return Math.min(x,me.lib.length>8?9:0)*1.7;case'life':{const u=op.who==='you',o=op.who==='opp',l=op.n*x;if(op.who==='all')return me.life<=x?-50:yo.life<=x?50:(yo.life<me.life?.6:-.6);return u?(l<0?(me.life+l<=0?-60:me.life<6?l*.8:l*.25):l*(me.life<8?.45:.2)):(l<0?(yo.life+l<=0?60:-l*.55):-1)}
     case'disc':return Math.min(x,yo.hand.length)*1.6;case'loot':return-.4*x;case'edict':{const l=yo.bf.filter(isCr).map(c=>worth(P,c));return l.length?Math.min(...l)-.3:-3}case'mill':return op.who==='opp'?(yo.lib.length<=x?20:.05*x):-.1;case'token':return x*(1+(+op.k.p.split('/')[0]||0)*1.1+(+op.k.p.split('/')[1]||0)*.6);case'ramp':return me.bf.filter(isLd).length<6?2.6:.6;
     case'team':{const a=me.bf.filter(c=>isCr(c)&&!c.sk&&!c.tp).length;return a<3?-.5:a*(op.p*.7+op.k.length*.4)}case'teamct':return me.bf.filter(isCr).length*1.4*x;
     case'wipe':case'mass':case'massb':{const lose=c=>{if(!isCr(c))return 0;const s=stat(P,c);if(op.a==='wipe')return s.k.has('indestructible')&&!op.ex?0:worth(P,c);if(op.f&&!fitsMass(P,op.f,c,k))return 0;const d=op.a==='mass'?x:-op.t;return s.t-(c.dm||0)<=d?worth(P,c):0};return yo.bf.reduce((a,c)=>a+lose(c),0)-me.bf.reduce((a,c)=>a+lose(c),0)-2}
@@ -160,7 +165,10 @@ const toss=(P,k,c)=>{const h=P.s[k].hand,j=h.findIndex(x=>x.u===c.u);if(j<0)retu
 /* carry out one effect */
 function act(P,e,t){const{op,k}=e,me=P.s[k],yo=P.s[1-k],x=X(op,e),by=e.n?e.n+': ':'';const w=t?.u&&find(P,t.u),c=w?.c||(op.f?.self&&find(P,e.src)?.z==='bf'&&find(P,e.src).c)||(op.f?.same&&P.lastT&&find(P,P.lastT)?.z==='bf'&&find(P,P.lastT).c);
   if(t?.u)P.lastT=t.u;const who=op.who==='you'?[k]:op.who==='opp'?[1-k]:[0,1];
-  switch(op.a){case'attach':{const a=find(P,e.src);if(c&&a?.z==='bf'){a.c.at=c.u;log(P,`${nm(a.c)} goes on ${nm(c)}.`)}break}case'mode':P.q.unshift(...op.l[t.m].map(o=>({...e,op:o})));break;
+  switch(op.a){case'lose':P.s[1-k].life=Math.min(0,P.s[1-k].life);log(P,`${by}${P.s[1-k].n} ${P.s[1-k].ai?'loses':'lose'} the game.`);break;
+    case'tutor':{const fit=n=>!op.w||op.w.split(' or ').some(w=>w.split(' ').every(q=>new RegExp(q,'i').test(n.t)));if(!me.ai){log(P,`${by}open your library and take ${op.w?'a card of this kind: '+op.w:'the card you want'}.`);break}
+      const ln=me.bf.filter(isLd).length+me.hand.filter(b=>isL(inf(b))).length,b=me.lib.filter(b=>fit(inf(b))&&knows(inf(b))).map(b=>{const n=inf(b);return{b,g:isL(n)?(ln<4?9:-1):(n.v||0)<=ln+2?(n.v||0)+(isC(n)?1.5:0)+(R(b).on.hit?.some(o=>o.a==='lose')?4:0):0}}).sort((p,q)=>q.g-p.g)[0]?.b;if(b){me.lib.splice(me.lib.indexOf(b),1);me.hand.push(b);log(P,`${by}${me.n} takes a card from the library.`)}mix(me.lib);break}
+    case'attach':{const a=find(P,e.src);if(c&&a?.z==='bf'){a.c.at=c.u;log(P,`${nm(a.c)} goes on ${nm(c)}.`)}break}case'mode':P.q.unshift(...op.l[t.m].map(o=>({...e,op:o})));break;
     case'draw':draw(P,k,x);log(P,`${by}${me.n} ${me.ai?'draws':'draw'} ${x} ${x===1?'card':'cards'}.`);break;
     case'life':for(const p of who){P.s[p].life+=op.n*x;log(P,`${by}${P.s[p].n} ${P.s[p].ai?(op.n>0?'gains':'loses'):(op.n>0?'gain':'lose')} ${x} life.`)}break;
     case'dmg':if(t?.pl!=null){P.s[t.pl].life-=x;log(P,`${by}${x} damage to ${P.s[t.pl].ai?P.s[t.pl].n:'you'}.`)}else if(c){c.dm=(c.dm||0)+x;log(P,`${by}${x} damage to ${nm(c)}.`)}break;
@@ -168,7 +176,7 @@ function act(P,e,t){const{op,k}=e,me=P.s[k],yo=P.s[1-k],x=X(op,e),by=e.n?e.n+': 
     case'exile':if(c){P.pw=isCr(c)?stat(P,c).p:0;P.pwk=w?.k;log(P,`${nm(c)} is exiled.`);leave(P,c,'ex')}break;
     case'swords':if(P.pwk!=null){P.s[P.pwk].life+=P.pw||0}break;
     case'bounce':if(c){log(P,`${nm(c)} goes back to hand.`);leave(P,c,'hand')}break;
-    case'raise':if(w){P.s[w.k].gy.splice(w.j,1);log(P,`${nm(c)} comes back from the graveyard.`);op.to==='bf'?enter(P,k,c):me.hand.push(c)}break;
+    case'raise':if(w){P.s[w.k].gy.splice(w.j,1);log(P,`${nm(c)} comes back from the graveyard.`);if(op.to==='bf'){enter(P,k,c);if(R(c).cost1){me.life=Math.min(0,me.life);log(P,`${nm(c)} was not cast from hand: ${me.n} ${me.ai?'loses':'lose'} the game.`)}}else me.hand.push(c)}break;
     case'pump':if(c){c.tb=[(c.tb?.[0]||0)+op.p,(c.tb?.[1]||0)+op.t,[...(c.tb?.[2]||[]),...op.k]];log(P,`${by}${nm(c)} gets ${op.p>=0?'+':''}${op.p}/${op.t>=0?'+':''}${op.t}${op.k.length?' and '+op.k.join(', '):''} this turn.`)}break;
     case'ct':if(c){c.ct=(c.ct||0)+op.x;log(P,`${nm(c)} gets ${op.x} +1/+1 ${op.x===1?'counter':'counters'}.`)}break;
     case'team':case'massb':for(const s of op.a==='team'?[me]:P.s)for(const b of s.bf)if(isCr(b))b.tb=[(b.tb?.[0]||0)+op.p,(b.tb?.[1]||0)+op.t,[...(b.tb?.[2]||[]),...op.k]];log(P,`${by}${op.a==='team'?(me.ai?'all creatures of '+me.n:'your creatures'):'all creatures'} get ${op.p>=0?'+':''}${op.p}/${op.t>=0?'+':''}${op.t} this turn.`);break;
@@ -237,7 +245,7 @@ function fight(P,a,bs){const x=stat(P,a),ys=bs.map(b=>({b,s:stat(P,b),d:b.dm||0,
   if(F(x)||ys.some(y=>F(y.s))){const w=ys.filter(y=>F(y.s));if(F(x))hitA();hitB(w);bury()}
   if(N(x))hitA();hitB(ys.filter(y=>N(y.s)));bury();return{dead,ys,thru,ll,bl}}
 /* blocks for player d against these attackers */
-function blocks(P,d,atts){const o={},free=P.s[d].bf.filter(b=>isCr(b)&&!b.tp),life=P.s[d].life;let inc=0;const A=atts.map(a=>({a,v:worth(P,a),h:fight(P,a,[]).thru})).sort((x,y)=>y.v+y.h-x.v-x.h);A.forEach(x=>{inc+=x.h;o[x.a.u]=[]});
+function blocks(P,d,atts){const o={},free=P.s[d].bf.filter(b=>isCr(b)&&!b.tp),life=P.s[d].life;let inc=0;const A=atts.map(a=>{const h=fight(P,a,[]).thru;return{a,v:worth(P,a),h:h&&R(a).on.hit?.some(o=>o.a==='lose')?Math.max(h,life):h}}).sort((x,y)=>y.v+y.h-x.v-x.h);A.forEach(x=>{inc+=x.h;o[x.a.u]=[]});
   const use=(x,bs)=>{for(const b of bs)free.splice(free.indexOf(b),1);o[x.a.u]=bs.map(b=>b.u);inc-=x.h-fight(P,x.a,bs).thru};const tight=life<=8||inc>=life*.5;
   for(const x of A){const men=stat(P,x.a).k.has('menace'),can=free.filter(b=>canBlock(P,b,x.a));if(!can.length||men&&can.length<2)continue;let best=null;const sets=men?[]:can.map(b=>[b]);if(can.length>1&&(x.v>4||men))for(let i=0;i<Math.min(6,can.length);i++)for(let j=i+1;j<Math.min(6,can.length);j++)sets.push([can[i],can[j]]);
     for(const bs of sets){const f=fight(P,x.a,bs);const lost=f.ys.filter(y=>y.dead).reduce((q,y)=>q+worth(P,y.b),0);let g=(f.dead?x.v:0)-lost*1.02+(x.h-f.thru)*(tight?.8:.28)-(bs.length-1)*.5;if(f.dead&&(R(x.a).on.die))g-=.5;if(!best||g>best.g)best={bs,g}}
@@ -248,7 +256,7 @@ function blocks(P,d,atts){const o={},free=P.s[d].bf.filter(b=>isCr(b)&&!b.tp),li
 /* attackers for player k: tries sets and imagines the best blocks and the answer next turn */
 function attack(P,k){const s=P.s[k],y=P.s[1-k],can=s.bf.filter(c=>canAtt(P,c));if(!can.length)return[];const must=can.filter(c=>R(c).must);
   const back=y.bf.filter(c=>isCr(c)&&!stat(P,c).k.has('defender')&&!/attack/.test(stat(P,c).no));
-  const score=set=>{if(!set.length)return 0;const b=blocks(P,1-k,set);let dmg=0,g=0,ll=0;const gone=new Set;for(const a of set){const bs=b[a.u].map(u=>find(P,u).c),f=fight(P,a,bs);dmg+=f.thru;ll+=f.ll-f.bl;if(f.dead){g-=worth(P,a);gone.add(a)}for(const q of f.ys)if(q.dead){g+=worth(P,q.b);gone.add(q.b)}if(f.thru&&!bs.length&&R(a).on.hit)g+=1.5}
+  const score=set=>{if(!set.length)return 0;const b=blocks(P,1-k,set);let dmg=0,g=0,ll=0;const gone=new Set;for(const a of set){const bs=b[a.u].map(u=>find(P,u).c),f=fight(P,a,bs);dmg+=f.thru;ll+=f.ll-f.bl;if(f.dead){g-=worth(P,a);gone.add(a)}for(const q of f.ys)if(q.dead){g+=worth(P,q.b);gone.add(q.b)}if(f.thru&&!bs.length&&R(a).on.hit)g+=R(a).on.hit.some(o=>o.a==='lose')?500:1.5}
     if(dmg>=y.life)return 1000;g+=dmg*(y.life<=10?1:.62)+ll*.2;
     const stay=s.bf.filter(c=>isCr(c)&&!gone.has(c)&&(!set.includes(c)||stat(P,c).k.has('vigilance'))),in2=back.filter(c=>!gone.has(c)).map(c=>({c,p:Math.max(0,stat(P,c).p)})).sort((p,q)=>q.p-p.p);let hit=0,bl=[...stay];for(const x of in2){const j=bl.findIndex(b=>canBlock({...P},{...b,tp:0,u:b.u},x.c)||0);if(j>=0)bl.splice(j,1);else hit+=x.p}const l=s.life+ll-hit;if(l<=0)g-=dmg>=y.life?0:40;else if(l<6)g-=(6-l)*.9;else g-=hit*.12;return g};
   let set=can.filter(c=>stat(P,c).p>0),b=score(set);const one=must.length?must:[];let s0=score(one);if(s0>b){set=one;b=s0}
