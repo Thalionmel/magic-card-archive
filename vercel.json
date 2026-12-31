@@ -10,6 +10,9 @@
     },
     "api/printings.mjs": {
       "maxDuration": 60
+    },
+    "api/names.mjs": {
+      "maxDuration": 60
     }
   },
   "rewrites": [

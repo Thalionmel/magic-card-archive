@@ -1,5 +1,6 @@
 import { get, put } from '@vercel/blob';
 import { readFileSync } from 'node:fs';
+import { build } from '../lib/german.mjs';
 
 // Prices in euro (Cardmarket, through Scryfall). Scryfall updates them once a day, so they are fetched about once a day:
 // by the daily schedule in vercel.json, or when the archive is opened and the stored prices are a day old.
@@ -94,7 +95,9 @@ export async function GET(request) {
   const q = new URL(request.url).searchParams;
   if (q.has('history')) return json(await history(await read()));
   if (q.has('daily')) {
-    try { const { at } = await refresh(); console.log('daily price run, prices from', new Date(at).toISOString()); return json({ at }); }
+    try { const { at } = await refresh(); console.log('daily price run, prices from', new Date(at).toISOString());
+      await build(100000).then(n => console.log('german names', n)).catch(e => console.error('german names', e));
+      return json({ at }); }
     catch (e) { console.error(e); return json({ error: 'prices not available' }, 502); }
   }
   return json(await read());
