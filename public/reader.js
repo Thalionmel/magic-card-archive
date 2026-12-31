@@ -3,16 +3,21 @@
 let worker=null,names=null,index=null,part=0,listed=false;
 const load=()=>worker??=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/read/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
   return Tesseract.createWorker('eng',1,{workerPath:'/read/worker.min.js',corePath:'/read',langPath:'/read',gzip:true,logger:m=>{const k=['loading tesseract core','initializing tesseract','loading language traineddata','initializing api'].indexOf(m.status);if(k>=0)part=Math.max(part,(k+(m.progress||0))/4)}})})().then(w=>{part=1;return w}).catch(e=>{worker=null;throw e});
-const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
-const loadNames=()=>names??=(async()=>{const r=await fetch('/api/names',{redirect:'manual'});if(!r.ok)throw 0;const a=await r.json(),l=[];for(const n of a.names)for(const p of n.split(' // '))l.push({n,f:flat(p)});
+const flat=s=>s.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
+/* English names, and German ones with their English name. n: English, g: as printed on a German card, f: for comparing */
+const loadNames=()=>names??=(async()=>{const get=async q=>{const r=await fetch('/api/names'+q,{redirect:'manual'});if(!r.ok)throw 0;return(await r.json()).names},[a,de]=await Promise.all([get(''),get('?lang=de').catch(()=>[])]),l=[],have=new Set;for(const n of a)for(const p of n.split(' // ')){const f=flat(p);have.add(f+'|'+n);l.push({n,f})}
+  for(const[g,n]of de){const f=flat(g);if(f.length<3||have.has(f+'|'+n))continue;have.add(f+'|'+n);l.push({n,f,g})}
   index=new Map;l.forEach((x,i)=>{for(const g of grams(x.f)){let v=index.get(g);if(!v)index.set(g,v=[]);v.push(i)}});listed=true;return l})().catch(e=>{names=null;throw e});
 const grams=s=>{const t=' '+s+' ',o=new Set;for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
 /* smallest number of changes that turns the name into some part of the line */
 const dist=(n,l)=>{let p=new Array(l.length+1).fill(0);for(let i=1;i<=n.length;i++){const c=[i];for(let j=1;j<=l.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(n[i-1]!==l[j-1]));p=c}return Math.min(...p)};
-function match(lines,all,body){const best=new Map;for(const[raw,less]of[...lines.map(x=>[x,0]),...body.map(x=>[x,.12])]){const l=flat(raw);if(l.length<3)continue;const hit=new Map;for(const g of grams(l))for(const i of index.get(g)||[])hit.set(i,(hit.get(i)||0)+1);
+function match(lines,all,body){const best=new Map,seen=new Set;for(const[raw,less]of[...lines.map(x=>[x,0]),...body.map(x=>[x,.12])]){const l=flat(raw);if(l.length<3||seen.has(l))continue;seen.add(l);const here=new Map;const hit=new Map;for(const g of grams(l))for(const i of index.get(g)||[])hit.set(i,(hit.get(i)||0)+1);
     const c=[...hit].map(([i,h])=>[i,h/(all[i].f.length+1)]).filter(x=>x[1]>.45).sort((a,b)=>b[1]-a[1]).slice(0,250);
-    for(const[i]of c){const x=all[i],d=dist(x.f,l),cover=Math.min(1,x.f.length/l.length);const s=1-d/x.f.length-(1-cover)*.35-(x.f.length<4?.3:x.f.length<5?.15:0)-less;if(s>(best.get(x.n)||0))best.set(x.n,s)}}
-  return[...best].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,s])=>({n,s}))}
+    for(const[i]of c){const x=all[i];if(less&&x.f.length<8)continue;const d=dist(x.f,l),cover=Math.min(1,x.f.length/l.length);const s=1-d/x.f.length-(1-cover)*.35-(x.f.length<4?.3:x.f.length<5?.15:0)-less;if(s>(here.get(x.n)?.s||0))here.set(x.n,{n:x.n,s,g:x.g,L:x.f.length})}
+    /* a longer name that several readings agree on is worth more */
+    for(const[n,h]of here){const b=best.get(n);if(!b)best.set(n,{...h,k:h.s>.6?1:0});else{if(h.s>.6)b.k++;if(h.s>b.s){b.s=h.s;b.g=h.g;b.L=h.L}}}}
+  for(const b of best.values())if(b.L>=8&&b.k>1)b.s=Math.min(1,b.s+Math.min(.12,(b.k-1)*.05));
+  return[...best.values()].sort((a,b)=>b.s-a.s).slice(0,6)}
 /* part of the card, enlarged, grey, with the contrast stretched */
 function cut(src,x,y,w,h,W){const c=document.createElement('canvas');c.width=W;c.height=Math.round(W*(h*src.height)/(w*src.width));const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,x*src.width,y*src.height,w*src.width,h*src.height,0,0,c.width,c.height);
   const d=g.getImageData(0,0,c.width,c.height),p=d.data,H=new Array(256).fill(0);for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11|0;p[i]=v;H[v]++}
@@ -25,15 +30,34 @@ function local(src){const w=src.width,h=src.height,g=src.getContext('2d'),d=g.ge
   const v=new Float32Array(w*h);for(let i=0;i<v.length;i++)v[i]=p[i*4];const f=box(v,Math.max(1,w/700|0)),m=box(f,Math.round(h*.22)),D=new Float32Array(w*h);let q=0;for(let i=0;i<v.length;i++){D[i]=f[i]-m[i];q+=D[i]*D[i]}
   q=Math.sqrt(q/v.length)||1;for(let i=0;i<v.length;i++)p[i*4]=p[i*4+1]=p[i*4+2]=Math.max(0,Math.min(255,235-(D[i]/q-.35)*130));
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(d,0,0);return c}
+/* finds the line with the name: straightens the upper part of the picture and looks for a row of letters with quiet rows above and below.
+   Returns up to four strips, likeliest first. h: letter height as part of the card */
+function lines4(card){const W=620,k=W/card.width,H=Math.round(card.height*.27*k),top=canvas2(W,H);top.g.drawImage(card,0,0,card.width,card.height*.27,0,0,W,H);
+  const g8=(c,w,h)=>{const p=c.g.getImageData(0,0,w,h).data,o=new Float32Array(w*h);for(let i=0;i<o.length;i++)o[i]=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;return o};
+  const a=g8(top,W,H),X0=W*.12|0,X1=W*.88|0;let ang=0,best=-1;
+  /* the long edges of the title bar and the picture show how the card is turned */
+  const gy=new Float32Array(W*H);for(let y=2;y<H-2;y++)for(let x=0;x<W;x++)gy[y*W+x]=Math.min(60,Math.abs(a[(y+2)*W+x]-a[(y-2)*W+x]));
+  for(let d=-6;d<=6;d+=.5){const t=Math.tan(d*Math.PI/180);let s=0;for(let y=4;y<H-4;y++){let q=0,n=0;for(let x=X0;x<X1;x+=3){const Y=Math.round(y+(x-W/2)*t);if(Y>=0&&Y<H){q+=gy[Y*W+x];n++}}if(n>W*.15){q/=n;s+=q*q}}s*=1-Math.abs(d)*.012;if(s>best){best=s;ang=d}}
+  const big=canvas2(1240,Math.round(1240*card.height*.27/card.width)),B=big.c;big.g.fillStyle='#777';big.g.fillRect(0,0,B.width,B.height);big.g.imageSmoothingQuality='high';big.g.translate(B.width/2,B.height/2);big.g.rotate(-ang*Math.PI/180);big.g.drawImage(card,0,0,card.width,card.height*.27,-B.width/2,-B.height/2,B.width,B.height);big.g.setTransform(1,0,0,1,0,0);
+  const sm=canvas2(W,H);sm.g.drawImage(B,0,0,W,H);const v=g8(sm,W,H),row=new Float32Array(H),x0=W*.07|0,x1=W*.5|0;
+  /* how much every row changes from left to right: letters do, the plain bar around them does not */
+  for(let y=0;y<H;y++){let s=0;for(let x=x0;x<x1;x++)s+=Math.min(70,Math.abs(v[y*W+x+1]-v[y*W+x-1]));row[y]=s/(x1-x0)}
+  const sum=new Float32Array(H+1);for(let y=0;y<H;y++)sum[y+1]=sum[y]+row[y];const mean=(p,q)=>{p=Math.max(0,p|0);q=Math.min(H,Math.ceil(q));return q>p?(sum[q]-sum[p])/(q-p):0};
+  const C=card.height*k,out=[];for(const h of[.026,.033,.04]){const t=h*C;for(let y=2;y+t<H-3;y+=1){const inn=mean(y,y+t),e=Math.max(2,t*.28),up=mean(y-e-1,y-1),dn=mean(y+t+1,y+t+1+e);out.push({y:y/H,h:t/H,s:(inn-Math.max(up,dn)*.8-Math.min(up,dn)*.35)*Math.min(1,inn/7)*(y/C<.12?1:.7)})}}
+  out.sort((p,q)=>q.s-p.s);const pick=[];for(const o of out){const c=o.y+o.h/2;if(pick.every(p=>Math.abs(p.y+p.h/2-c)>.055))pick.push(o);if(pick.length>3)break}
+  return pick.map(o=>{const m=o.h*.42,y=Math.max(0,o.y-m),h=Math.min(1-y,o.h+2*m);return cut(B,.03,y,.86,h,1150)})}
+const canvas2=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return{c,g:c.getContext('2d',{willReadFrequently:true})}};
+/* are the letters lighter than their ground? */
+const light=c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,H=new Array(256).fill(0);let n=0,m=0;for(let y=c.height*.25|0;y<c.height*.75;y++)for(let x=0;x<c.width*.5;x+=2){const v=p[(y*c.width+x)*4];H[v]++;n++;m+=v}let s=0,i=0;while((s+=H[i])<n/2)i++;return m/n>i};
 const invert=c=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.filter='invert(1)';g.drawImage(c,0,0);const a=g.getImageData(0,0,1,1).data[0],b=c.getContext('2d').getImageData(0,0,1,1).data[0];if(Math.abs(a+b-255)>8){const x=c.getContext('2d').getImageData(0,0,c.width,c.height);for(let i=0;i<x.data.length;i+=4)for(let k=0;k<3;k++)x.data[i+k]=255-x.data[i+k];g.putImageData(x,0,0)}return o};
 /* card: a canvas that holds just the card. Returns the likeliest names and what the bottom line says.
    quick: only the title strip, for one of several pictures of the camera. step(share done, likeliest name so far) */
 window.mcaRead=async(card,{quick,step}={})=>{const[w,all]=await Promise.all([load(),loadNames()]);const good=[],text=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;return d.text.split('\n').filter(x=>x.trim())},title=async(c,m)=>{await w.setParameters({tessedit_pageseg_mode:m});const d=(await w.recognize(c)).data;for(const l of d.lines){const g=l.words.filter(x=>x.confidence>55&&/\p{L}{2,}/u.test(x.text)).map(x=>x.text.replace(/[^\p{L}'’-]/gu,'')).join(' ');if(g.replace(/[^\p{L}]/gu,'').length>=4)good.push(g)}return d.text.split('\n').filter(x=>x.trim())};
-  let lines=[],body=[],hits=[],n=0;const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await title(c,m));hits=match(lines,all,body);step?.(Math.min(.95,++n/(quick?4:8)),hits[0]?.s>.64?hits[0]:null)};step?.(.05,null);
-  const t=cut(card,.04,.025,.8,.085,1100);await go(t,'6');
-  if(need(.85))await go(local(t),'6');
-  if(need(.85))await go(local(cut(card,.05,.02,.75,.085,760)),'7');
-  if(!quick&&need(.8))await go(invert(t),'6');
+  let lines=[],body=[],hits=[],n=0;const need=x=>!(hits[0]?.s>x),go=async(c,m)=>{lines.push(...await title(c,m));hits=match(lines,all,body);step?.(Math.min(.95,++n/(quick?5:9)),hits[0]?.s>.64?hits[0]:null)};step?.(.05,null);
+  const L=lines4(card),pair=c=>light(c)?[local(c),c]:[c,local(c)];
+  for(const c of L.slice(0,2)){const[a,b]=pair(c);if(need(.85))await go(a,'7');if(need(.85)&&c===L[0])await go(b,'7')}
+  if(need(.85))for(const c of L.slice(2)){if(need(.85))await go(pair(c)[0],'7')}
+  if(!quick&&need(.85)){const t=cut(card,.04,.025,.8,.085,1100);await go(t,'6');if(need(.85))await go(local(t),'6');if(need(.85)&&L[1])await go(pair(L[1])[1],'7')}
   if(!quick&&need(.8)){const u=cut(card,.02,0,.96,.17,1300);await go(u,'11');if(need(.8))await go(local(u),'11')}
   if(!quick&&need(.8)){body=await text(cut(card,.08,.6,.84,.32,1300),'6');hits=match(lines,all,body)}
   let foot='';if(!quick||!need(.6))try{const b=cut(card,.03,.9,.94,.095,1500);foot=(await text(b,'6')).join(' ')+' '+(await text(invert(b),'6')).join(' ')}catch{}
